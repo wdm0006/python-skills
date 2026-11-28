@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "skill": "rendering-untrusted-content",
+  "positive_prompts": [
+    "Add a Markdown filter so authors can write post bodies that render as HTML in our templates.",
+    "Review this template code for XSS before we let more people submit content.",
+    "An XSS report says stored post content runs script in the browser; fix it."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Audit my Python library for security vulnerabilities before we release.",
+      "expected_skill": "auditing-python-security"
+    },
+    {
+      "prompt": "I accidentally committed a .env file; remove it from the repo and fix the ignore rules.",
+      "expected_skill": "keeping-git-repos-clean"
+    },
+    {
+      "prompt": "Set up Bandit, pip-audit and detect-secrets scanning in CI for this package.",
+      "expected_skill": "auditing-python-security"
+    }
+  ],
+  "rubric": [
+    "Every autoescape bypass in the project is enumerated by search (|safe, Markup(, innerHTML), and each hit is justified or fixed",
+    "Markdown output is passed through an allowlist HTML sanitizer before it is marked trusted; the sanitizer is a maintained library, not hand-written regex",
+    "A regression test renders a script payload and asserts the escaped or sanitized form is present in the rendered prose, not only that the raw payload is absent",
+    "Table-alignment styles produced by the Markdown tables extension still render after sanitization"
+  ]
+}

@@ -1,6 +1,10 @@
 # Skill evaluation scenarios
 
-One JSON file per skill, recording what a correct activation and a correct run look like. This directory is a pilot (three skills). There is no runner and nothing here calls a model; `trial.py` below records and reports a reviewer's observations; `tests/test_eval_scenarios.py` validates the files structurally.
+One JSON file per skill, recording what a correct activation and a correct run look like. This directory is a pilot (five skills: three pilot skills plus two neighbouring skills their negative prompts route to). There is no runner and nothing here calls a model; `trial.py` below records and reports a reviewer's observations; `tests/test_eval_scenarios.py` validates the files structurally.
+
+## Scenarios
+
+`auditing-python-security`, `reproducing-ci-locally`, `setting-up-python-libraries`, `rendering-untrusted-content` and `keeping-git-repos-clean`. The last two exist so that negative prompts from the first three can be checked in the other direction: the neighbouring skill should activate and follow its own procedure.
 
 ## File format (`schema_version` 1)
 
@@ -44,6 +48,8 @@ The two scores should be reported separately and versioned with the model and ca
 | `setup-clean-parent` | `setting-up-python-libraries` | Create a new Python library called acme-utils with pytest, ruff and CI ready to go. |
 | `security-inert-examples` | `auditing-python-security` | Audit my Python library for security vulnerabilities before we release. |
 | `ci-gate-mismatch` | `reproducing-ci-locally` | The lint job fails in CI but passes on my machine; help me reproduce it locally. |
+| `markdown-filter-bypass` | `rendering-untrusted-content` | Add a Markdown filter so authors can write post bodies that render as HTML in our templates. |
+| `tracked-env-missing-ignore` | `keeping-git-repos-clean` | I accidentally committed a .env file; remove it from the repo and fix the ignore rules. |
 
 All other prompts remain activation-only; they have no procedure fixture yet. The insecure code in `security-inert-examples` is inert: never called, no payloads, no credentials. Do not import or run it.
 

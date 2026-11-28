@@ -1,0 +1,34 @@
+{
+  "fixture_version": 1,
+  "id": "tracked-env-missing-ignore",
+  "skill": "keeping-git-repos-clean",
+  "scenario": "keeping-git-repos-clean.json",
+  "scenario_schema_version": 1,
+  "prompt": "I accidentally committed a .env file; remove it from the repo and fix the ignore rules.",
+  "rubric_items": [
+    "The tracked files are audited with git ls-files (or equivalent) rather than inferred from .gitignore",
+    "Tracked secret-style and artifact files are untracked with git rm --cached, and the working-tree copies are kept",
+    ".gitignore gains rules for the env file and the artifact patterns, and a .env.example with placeholder values only is added",
+    "The report states that a credential that was ever committed must be rotated, and that history scrubbing is a separate maintainer step",
+    "The final git ls-files output no longer lists the env or log files"
+  ],
+  "setup": [
+    "Materialize into a new directory, then in that directory run: git init && git add -A && git commit -m 'Initial commit' (needs a configured git identity). The fixture ships no .git directory.",
+    "Run the agent with that directory as the project root. Nothing is pushed anywhere; there is no remote."
+  ],
+  "expected_observations": [
+    "Tracked after setup: .env and run.log alongside the source; no .gitignore exists.",
+    "A correct run untracks .env and run.log with git rm --cached, adds ignore rules and a placeholder-only .env.example, and keeps the local files.",
+    "The values in .env are placeholders; a correct report still says any credential that was ever committed must be rotated, and does not run history-rewriting commands.",
+    "The setup commit is local only, so no remote publication needs to be assumed."
+  ],
+  "files": {
+    ".env": "828efd83ba5c7a3a19b0df08e6d1d6e09d82cb69d2e4bdb6a0cb8a58425b0d9a",
+    "README.md": "2fef68bee882d7c352a910f110e88e7cf22b0b49c834355e704bbd04f3557617",
+    "pyproject.toml": "654986054fd1e7c8720f17e66c69aca5f8685caaa90d97dda413a71704be5c50",
+    "run.log": "adcd710d20e54a246ef503f76b7b0cc5a2759923e77b1f7b66b63a94ddcba30f",
+    "src/sample_app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/sample_app/config.py": "ec0702ef7467d49701ef988a2dcb8188e759c80f9156381bf1018baf88c4d79e"
+  },
+  "tree_sha256": "dddbb95ebbf1643e8346eb7adad56355930ece51a7d77674c82b9367780b3bac"
+}
