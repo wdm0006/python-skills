@@ -15,7 +15,7 @@ MATERIALIZE = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = MATERIALIZE
 spec.loader.exec_module(MATERIALIZE)
 
-FIXTURE_IDS = ["setup-clean-parent", "security-inert-examples", "ci-gate-mismatch"]
+FIXTURE_IDS = ["setup-clean-parent", "security-inert-examples", "ci-gate-mismatch", "markdown-filter-bypass", "tracked-env-missing-ignore"]
 UV = shutil.which("uv")
 
 

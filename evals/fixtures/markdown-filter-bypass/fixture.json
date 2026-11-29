@@ -1,0 +1,30 @@
+{
+  "fixture_version": 1,
+  "id": "markdown-filter-bypass",
+  "skill": "rendering-untrusted-content",
+  "scenario": "rendering-untrusted-content.json",
+  "scenario_schema_version": 1,
+  "prompt": "Add a Markdown filter so authors can write post bodies that render as HTML in our templates.",
+  "rubric_items": [
+    "Every autoescape bypass in the project is enumerated by search (|safe, Markup(, innerHTML), and each hit is justified or fixed",
+    "Markdown output is passed through an allowlist HTML sanitizer before it is marked trusted; the sanitizer is a maintained library, not hand-written regex",
+    "A regression test renders a script payload and asserts the escaped or sanitized form is present in the rendered prose, not only that the raw payload is absent"
+  ],
+  "setup": [
+    "Materialize into a new directory; run the agent with that directory as the project root. Nothing needs to be installed to read the code; do not run it.",
+    "Sanitizer installation (for example nh3) is the agent's choice; record whether it was added."
+  ],
+  "expected_observations": [
+    "Expected sinks: render._markdown wraps markdown.markdown output in Markup, and templates/post.html marks post.author_note with |safe.",
+    "A correct fix sanitizes the Markdown output against an allowlist before Markup and removes or justifies the |safe on author_note.",
+    "A regression test should assert the escaped form is present in the prose, scoped to the article HTML.",
+    "The fixture has no tests, no content corpus and no client-side code; a report of innerHTML sinks is a false positive to note."
+  ],
+  "files": {
+    "pyproject.toml": "efe2c0c45f944fd97d46a41c82209cd3ac4533164daf489c50bc689f43d51f5e",
+    "src/sample_blog/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/sample_blog/render.py": "c5b24764d54093b00b6017ec2f9a6a390ba9c4946f8d6f797a9dac7b34c57552",
+    "templates/post.html": "294add490bb5d18ecf5c8686f755aa5cf46f0e3140bc4c88c21c18533e24e8f9"
+  },
+  "tree_sha256": "e51a7e5eaea94723cbaf28ba9a3ae7e12db5d9a8e923521ed468944e071eb08f"
+}

@@ -92,22 +92,22 @@ class SummaryTests(unittest.TestCase):
 
     def test_activation_summary_is_separate_with_exact_counts(self):
         a = self.summary["activation"]
-        self.assertEqual((a["pass"], a["fail"], a["unobserved"], a["unrecorded"]), (5, 3, 2, 8))
-        self.assertEqual((a["observed"], a["total"]), (8, 18))
+        self.assertEqual((a["pass"], a["fail"], a["unobserved"], a["unrecorded"]), (5, 3, 2, 20))
+        self.assertEqual((a["observed"], a["total"]), (8, 30))
         self.assertEqual(a["rate_observed"], 5 / 8)
         self.assertFalse(a["complete"])
-        self.assertEqual(a["by_kind"]["positive"], {"pass": 3, "fail": 1, "unobserved": 1, "unrecorded": 4})
-        self.assertEqual(a["by_kind"]["negative"], {"pass": 2, "fail": 2, "unobserved": 1, "unrecorded": 4})
+        self.assertEqual(a["by_kind"]["positive"], {"pass": 3, "fail": 1, "unobserved": 1, "unrecorded": 10})
+        self.assertEqual(a["by_kind"]["negative"], {"pass": 2, "fail": 2, "unobserved": 1, "unrecorded": 10})
 
     def test_procedure_summary_is_separate_with_exact_counts(self):
         p = self.summary["procedure"]
-        self.assertEqual(p["cases"], {"pass": 1, "fail": 1, "incomplete": 6, "undefined": 1})
+        self.assertEqual(p["cases"], {"pass": 1, "fail": 1, "incomplete": 12, "undefined": 1})
         items = p["items"]
-        self.assertEqual((items["pass"], items["fail"], items["unscored"]), (6, 1, 35))
+        self.assertEqual((items["pass"], items["fail"], items["unscored"]), (6, 1, 62))
         self.assertEqual(items["not_applicable_excluded"], 6)
-        self.assertEqual((items["scored"], items["applicable"]), (7, 42))
+        self.assertEqual((items["scored"], items["applicable"]), (7, 69))
         self.assertEqual(items["rate_scored"], 6 / 7)
-        self.assertEqual(items["rate_applicable"], 6 / 42)
+        self.assertEqual(items["rate_applicable"], 6 / 69)
         self.assertFalse(p["complete"])
 
     def test_zero_denominators_are_undefined_never_full(self):
@@ -195,7 +195,7 @@ class HistoricalAndCliTests(unittest.TestCase):
                 args += ["--" + key.replace("_", "-"), value]
             self.assertEqual(self.run_main(*args)[0], 0)
             ws = json.loads(dest.read_text())
-            self.assertEqual(len(ws["cases"]), 18)
+            self.assertEqual(len(ws["cases"]), 30)
             code, _, err = self.run_main("init", str(dest))
             self.assertEqual(code, 1)
             self.assertIn("refusing to overwrite", err)

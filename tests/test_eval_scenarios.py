@@ -56,7 +56,7 @@ def scenario_errors(data, known_skills):
 class EvalScenarioTests(unittest.TestCase):
     def test_scenario_files_are_valid(self):
         files = sorted(EVALS.glob("*.json"))
-        self.assertGreaterEqual(len(files), 3)
+        self.assertGreaterEqual(len(files), 5)
         known = skill_names()
         for path in files:
             with self.subTest(file=path.name):

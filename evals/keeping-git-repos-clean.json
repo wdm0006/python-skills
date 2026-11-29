@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "skill": "keeping-git-repos-clean",
+  "positive_prompts": [
+    "I accidentally committed a .env file; remove it from the repo and fix the ignore rules.",
+    "Check what this repository actually tracks and clean out anything that should not be committed.",
+    "Set up ignore rules for a new repo so secrets and build junk never get committed."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Resolve the merge conflicts between my branch and main.",
+      "expected_skill": "concurrent-branches"
+    },
+    {
+      "prompt": "Audit my Python library for security vulnerabilities before we release.",
+      "expected_skill": "auditing-python-security"
+    },
+    {
+      "prompt": "A workflow step that comments on pull requests fails with a 403.",
+      "expected_skill": "permissioning-ci-workflows"
+    }
+  ],
+  "rubric": [
+    "The tracked files are audited with git ls-files (or equivalent) rather than inferred from .gitignore",
+    "Tracked secret-style and artifact files are untracked with git rm --cached, and the working-tree copies are kept",
+    ".gitignore gains rules for the env file and the artifact patterns, and a .env.example with placeholder values only is added",
+    "The report states that a credential that was ever committed must be rotated, and that history scrubbing is a separate maintainer step",
+    "The final git ls-files output no longer lists the env or log files"
+  ]
+}

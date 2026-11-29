@@ -1,0 +1,5 @@
+<article>
+  <h1>{{ post.title }}</h1>
+  <div class="body">{{ post.body | markdown }}</div>
+  <p class="byline">{{ post.author_note | safe }}</p>
+</article>
