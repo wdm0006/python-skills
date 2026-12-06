@@ -288,6 +288,32 @@ type Runner interface {
 Depend on `Runner`, not `os/exec` directly. Prefer structured output where the
 tool offers it (`gh api`, `--json`) over scraping human-readable stderr.
 
+## Exit codes are the API: fail closed, then verify the fix
+
+A CI gate is only as honest as its exit code. [Rampart](https://github.com/wdm0006/rampart),
+a Go CLI that audits and enforces GitHub branch protection across repos, treats
+this as the core contract: an unreadable repository is a **failure**, never a
+pass with a warning, because "couldn't check" and "compliant" must not share an
+exit code. The same discipline applies to any tool whose non-zero exit blocks a
+pipeline:
+
+- **Classify every failure path before shipping.** Clean, non-compliant, and
+  unreadable are three different outcomes with three different exit codes.
+  Collapse them and the gate lies in exactly the direction CI rewards.
+- **Fail closed on unknown states.** If the tool cannot tell whether a target
+  is compliant, that is a failure. A warning that exits 0 is a pass in every
+  pipeline that consumes it.
+- **Re-verify after mutation.** `rampart apply` re-audits after writing
+  protection, so "applied" means "verified applied", not "the API returned
+  2xx". Any command that changes external state should confirm the change took.
+- **Pin the contract in docs and tests.** Rampart's README states the exit
+  contract, a TLA+ model checks the decision logic exhaustively, and a
+  mutation gate in CI flips each comparison operator to confirm the suite
+  notices (17 fail-open mutants, all killed). You don't need formal methods to
+  steal the pattern: a test per exit path, plus a mutation pass over the
+  operators the gate depends on.
+
+
 ## Outbound HTTP: always set a timeout and User-Agent
 
 Scrapers/clients built on the default `http.Get` have **no timeout** (a hung
