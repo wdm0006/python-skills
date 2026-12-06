@@ -52,7 +52,8 @@
         "./skills/common/ui-design",
         "./skills/common/accessible-interfaces",
         "./skills/common/interaction-states",
-        "./skills/common/marketing-pages"
+        "./skills/common/marketing-pages",
+        "./skills/common/branch-protection"
       ]
     },
     {
@@ -62,6 +63,15 @@
       "strict": false,
       "skills": [
         "./skills/common/derived-metrics"
+      ]
+    },
+    {
+      "name": "enforcing-branch-protection",
+      "description": "Audit and enforce GitHub branch protection across repos with Rampart - define the policy once in rampart.yaml, audit every repo's effective protection (classic protection combined with rulesets), apply fixes dry-run-first with post-write verification, and schedule fail-closed compliance audits in CI with baselines and scoped --fail-on rules",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/branch-protection"
       ]
     },
     {
