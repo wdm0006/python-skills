@@ -200,6 +200,33 @@ assert n == EXPECTED_ROWS, f"read {n}, source says {EXPECTED_ROWS}"
 
 Record the processed count next to every statistic computed from the data.
 
+### A successful search can still be only the default window
+
+For a full-backlog review or inventory, an omitted `limit` does not mean "all,"
+and `limit=0` may mean zero results rather than unlimited. Read the service's
+statistics first, derive an explicit positive limit, and verify the returned
+count before claiming completeness:
+
+```python
+expected = client.get_stats()["item_count"]
+rows = client.search_items(limit=max(1, expected))  # illustrative client contract
+ids = {row["id"] for row in rows}
+if len(rows) != expected or len(ids) != expected:
+    raise RuntimeError("Incomplete inventory; do not report a full-backlog review")
+```
+
+The count and search must cover the same account, filters, and visibility scope;
+an account-wide total cannot validate a filtered search. A server-side cap may
+ignore a larger requested limit: follow its pagination contract and check the
+final unique-ID count instead. If the collection changes between stats and
+search, reconcile the mismatch or report the coverage as unverified. A successful
+response alone is not evidence that every item was considered.
+
+Test with more items than the default window, and with a fake that enforces that
+window or cap. A fake that always returns every row cannot expose an omitted
+limit. Include a zero-item control so the request still uses a positive limit
+without inventing a result.
+
 ## Some verified behaviour is not yours to fix
 
 A probe sometimes proves the upstream system is simply wrong, or surprising, for
@@ -226,6 +253,7 @@ Before shipping code that depends on an external system:
 - [ ] Failure paths exercised against a real failure (dead port, revoked token), not a mock
 - [ ] Verified with the real build/install, not a dry-run
 - [ ] Large inputs: rows read matches the source's advertised count, and no "partial" flag applies
+- [ ] Full-inventory searches use an explicit positive limit and verify unique results against same-scope stats
 - [ ] Every tolerated-status or defensive branch is either reproduced or labelled defensive
 - [ ] Findings recorded with command, output, and date
 ```
