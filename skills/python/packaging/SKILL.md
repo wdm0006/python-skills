@@ -61,6 +61,8 @@ don't maintain a second copy here.
 
 ## Dependency Best Practices
 
+For a version change, follow the [dependency upgrade checklist](UPGRADES.md).
+
 ```toml
 # DO: Minimum versions
 dependencies = ["requests>=2.28", "click>=8.0"]
