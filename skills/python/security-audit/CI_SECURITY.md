@@ -12,7 +12,9 @@ Wires bandit, pip-audit, semgrep, and detect-secrets into continuous integration
 
 ## GitHub Actions Job
 
-Every tool is installed and run through `uv`, never bare pip. `uv tool install` places each scanner on `PATH`; `uv run` executes them in the project environment.
+Use the target project as the dependency input. For deployments, audit the
+resolved production requirements as well. Commit the reviewed baseline and
+the pre-commit hook below before enabling this job.
 
 ```yaml
 # .github/workflows/security.yml
@@ -31,30 +33,24 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v5
 
-      - name: Install scanners
-        run: uv tool install bandit
-          && uv tool install pip-audit
-          && uv tool install semgrep
-          && uv tool install detect-secrets
-
       - name: Bandit (static analysis)
         run: uv tool run bandit -r src/ -ll
 
       - name: pip-audit (dependency CVEs)
-        run: uv tool run pip-audit
+        run: uv tool run pip-audit .
 
       - name: Semgrep (SAST)
-        run: uv tool run semgrep --config auto --error --quiet src/
+        run: uv tool run semgrep --config auto --severity ERROR --error --quiet src/
 
       - name: detect-secrets (hardcoded credentials)
-        run: uv tool run detect-secrets scan --baseline .secrets.baseline
+        run: uvx pre-commit run detect-secrets --all-files
 ```
 
 Each step exits non-zero on findings, which fails the job. `bandit -ll` gates on medium+ severity; drop to `-lll` for high-only. `semgrep --error` turns ERROR-severity findings into a non-zero exit.
 
 ## Using the Bundled Scan Script
 
-Instead of four separate steps, run all scanners through the script this skill ships. It aggregates findings and exits non-zero when any is blocking (HIGH/CRITICAL bandit, any vulnerable dependency, ERROR-level semgrep, or any secret), so a single step gates the job.
+After copying the bundled script into your project under scripts/ and installing its tools, run all scanners through the script this skill ships. It aggregates findings and exits non-zero when any is blocking (HIGH/CRITICAL bandit, any vulnerable dependency, ERROR-level semgrep, or any secret), so a single step gates the job.
 
 Exit codes: `1` for a blocking finding, `2` when a requested scanner could not run at all (missing from `PATH`, failed to launch, or timed out), `0` only when every requested scanner ran and nothing blocking was found. A scanner that never ran leaves its class of finding unchecked, so it fails the gate rather than reporting a clean audit; the console summary and the `--output` JSON both name the scanners that did not run.
 
@@ -63,6 +59,7 @@ Exit codes: `1` for a blocking finding, `2` when a requested scanner could not r
         run: uv run python scripts/security_scan.py . --output security-report.json
 
       - name: Upload report
+        # Reports may include source snippets. Restrict artifact access.
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -70,7 +67,7 @@ Exit codes: `1` for a blocking finding, `2` when a requested scanner could not r
           path: security-report.json
 ```
 
-Skip a scanner that does not apply with `--skip` (choices: `bandit`, `pip-audit`, `semgrep`, `secrets`); for example `--skip semgrep` while tuning rules. A skipped scanner is not counted as a failure, so use `--skip` for a scanner you deliberately do not want. The script reports a missing scanner as an error for that tool rather than crashing, and exits `2`, so install all four via `uv tool install` first. `--allow-scanner-failure` restores the tolerant exit `0` for callers that genuinely want it. `if: always()` uploads the JSON even when the scan fails, so findings are inspectable from the run.
+Skip a scanner that does not apply with `--skip` (choices: `bandit`, `pip-audit`, `semgrep`, `secrets`); for example `--skip semgrep` while tuning rules. At least one scanner must remain enabled. Empty output, missing result fields and scanner diagnostics fail the gate. The wrapper flags all detected secrets, including baseline matches. A skipped scanner is not counted as a failure, so use `--skip` for a scanner you deliberately do not want. The script reports a missing scanner as an error for that tool rather than crashing, and exits `2`, so install all four via `uv tool install` first. `--allow-scanner-failure` restores the tolerant exit `0` for callers that genuinely want it. `if: always()` uploads the JSON even when the scan fails, so findings are inspectable from the run.
 
 ## Pre-commit Hook for detect-secrets
 
@@ -95,7 +92,7 @@ repos:
 uv tool run pre-commit install
 ```
 
-The hook scans staged files and blocks the commit on any secret not already recorded in the baseline. Because it runs on the whole repo the first time, generate the baseline before installing so existing (audited) matches do not block every commit.
+The hook scans staged files and blocks the commit on any secret not already recorded in the baseline. The hook checks staged files. Generate the baseline before installing so existing (audited) matches do not block every commit.
 
 ## Dependabot
 
@@ -141,7 +138,7 @@ Prefer per-line `# nosec B<id>` over a bare `# nosec` so unrelated new issues on
 value = eval(expr)  # nosemgrep: python.lang.security.audit.eval-detected
 ```
 
-**detect-secrets — the baseline:** a match already in `.secrets.baseline` is treated as reviewed and does not fail. After confirming a flagged string is a false positive (a test fixture, an example key), re-audit the baseline to mark it:
+**detect-secrets — the baseline:** a match already in `.secrets.baseline` is treated as reviewed and does not fail. Updating the baseline rewrites it and can exit zero on new matches. Keep this manual step out of enforcement jobs. After confirming a flagged string is a false positive (a test fixture, an example key), re-audit the baseline to mark it:
 
 ```bash
 uv tool run detect-secrets scan --baseline .secrets.baseline

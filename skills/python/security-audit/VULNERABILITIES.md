@@ -219,7 +219,7 @@ Add `defusedxml` as a dependency and swap it in for the stdlib `xml.*` and `lxml
 |---------------|--------------|--------|
 | SQL injection | bandit / semgrep | B608, string-formatted query |
 | Command injection | bandit / semgrep | B602, B605, shell=True |
-| Path traversal | bandit / semgrep | B108, unvalidated join |
+| Path traversal | Manual review / semgrep | unvalidated join |
 | Hardcoded credentials | detect-secrets / bandit | entropy match, B105/B106 |
 | Weak crypto | bandit | B303, B311 |
 | Insecure deserialization | bandit | B301, B506 |
