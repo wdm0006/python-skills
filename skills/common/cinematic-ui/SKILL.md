@@ -90,7 +90,7 @@ shrunk to a phone is rarely the right composition.
 
 ## Check the words in the frame
 
-When copy editing is in scope, use [Riff](../riff/SKILL.md) on the visible
+When copy editing is in scope, use [editing-prose-with-riff](https://github.com/wdm0006/python-skills/blob/main/skills/common/riff/SKILL.md) on the visible
 strings. Keep a mapping from each phrase to its component. Preserve the
 fare, time zone, plan limits and accessibility text. Rerender the longest
 headline and action label after editing. A shorter sentence can still wrap
@@ -98,7 +98,7 @@ badly or imply a guarantee the product cannot make.
 
 ## Screen the result
 
-Capture the same state before and after. Use [Playwright](../playwright/SKILL.md)
+Capture the same state before and after. Use [verifying-ui-with-playwright](https://github.com/wdm0006/python-skills/blob/main/skills/common/playwright/SKILL.md)
 for web surfaces. For native apps use the appropriate simulator or device.
 Inspect the actual images. At each width, review the first useful frame,
 the transition midpoint, the settled state and the reduced-motion path.

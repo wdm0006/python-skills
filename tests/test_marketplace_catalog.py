@@ -55,6 +55,22 @@ class MarketplaceCatalogTests(unittest.TestCase):
         self.assertEqual({marketplace for _, marketplace in commands}, {self.manifest["name"]})
         self.assertEqual(len(commands), len(declared_bundles), "install commands must be unique")
 
+    def test_quick_start_uses_published_skills_and_bundles(self):
+        bundles = {plugin["name"] for plugin in self.manifest["plugins"]}
+        skills = {read_frontmatter_name(path) for path in (ROOT / "skills").glob("*/*/SKILL.md")}
+        commands = re.findall(r"^npx skills@\S+ add wdm0006/python-skills .*--skill (.+)$", self.readme, re.M)
+        self.assertTrue(commands)
+        for names in commands:
+            self.assertEqual(set(names.split()) - skills, set())
+        installs = re.findall(r"^claude plugin install (\S+)@(\S+)$", self.readme, re.M)
+        self.assertTrue(installs)
+        for name, marketplace in installs:
+            self.assertIn(name, bundles)
+            self.assertEqual(marketplace, self.manifest["name"])
+        choices = re.findall(r"^\| [^|]+ \| `([a-z0-9-]+)` \|", self.readme, re.M)
+        self.assertTrue(choices)
+        self.assertEqual(set(choices) - bundles, set())
+
     def test_manifest_skill_paths_and_readme_catalog_entries(self):
         skill_paths = {
             Path(skill_path.removeprefix("./"))
@@ -70,7 +86,8 @@ class MarketplaceCatalogTests(unittest.TestCase):
                 namespace = skill_path.parts[1]
                 section = read_section(self.readme, README_SECTIONS[namespace])
                 name = read_frontmatter_name(skill_file)
-                self.assertRegex(section, rf"(?m)^\| \*\*{re.escape(name)}\*\* \|")
+                path = skill_file.relative_to(ROOT).as_posix()
+                self.assertIn(f"| [{name}]({path}) |", section)
 
     def test_python_library_complete_covers_every_python_and_common_skill(self):
         expected = {

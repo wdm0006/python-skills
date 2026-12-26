@@ -270,7 +270,7 @@ A workflow step that comments on a pull request via the issues API needs **both*
 `if: github.event.action == 'opened'` — so pushing another commit re-runs the
 workflow as `synchronize`, skips the step, and turns the job green without
 fixing anything. See
-**[permissioning-ci-workflows](../../common/ci-permissions/SKILL.md)** for the
+**[permissioning-ci-workflows](https://github.com/wdm0006/python-skills/blob/main/skills/common/ci-permissions/SKILL.md)** for the
 scope rules and how to re-verify an event-conditioned step.
 
 ## Checklist

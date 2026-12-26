@@ -14,7 +14,10 @@ bash tests/smoke_scaffold.sh
 
 1. Describe when to activate and which adjacent request belongs elsewhere.
 2. Put the decision and final checks in SKILL.md. Link longer examples from
-   the same directory. Mark incomplete Python snippets as `python fragment`.
+   the same directory. Keep relative links inside the skill. For optional
+   references to another skill, use its published name and the full GitHub
+   file URL on main. Installers can rename or omit sibling directories.
+   Mark incomplete Python snippets as `python fragment`.
 3. State prerequisites and side effects. Demonstrate a success and a refusal
    or failure. Use synthetic data and a temporary directory for tests.
 4. Update the appropriate skill table in README.md and membership in

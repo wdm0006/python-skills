@@ -64,7 +64,7 @@ def test_readme_documents_every_registered_tool():
 Compare against the *live* registry, not a second hand-written list — a test that
 compares two hand-maintained lists only proves you updated both copies of the
 same mistake. The same rule covers duplicated dependency metadata and committed
-build outputs; see **[../build-artifacts/SKILL.md](../build-artifacts/SKILL.md)**.
+build outputs; see **[shipping-build-artifacts](https://github.com/wdm0006/python-skills/blob/main/skills/common/build-artifacts/SKILL.md)**.
 
 ## A response model is only half the contract
 
@@ -164,7 +164,7 @@ as much as to prose — the label is the surface most people read.
 Note that in an LLM-backed product, some of these strings are not documentation
 at all: structured-output field descriptions and tool descriptions are read by
 the model and change its behavior. See
-**[../../python/llm-features/SKILL.md](../../python/llm-features/SKILL.md)**.
+**[building-llm-backed-features](https://github.com/wdm0006/python-skills/blob/main/skills/python/llm-features/SKILL.md)**.
 
 ## Make factual claims traceable
 
