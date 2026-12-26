@@ -29,7 +29,7 @@ def cli():
 def process(input_file, output, verbose):
     """Process an input file."""
     if verbose:
-        click.echo(f"Processing {input_file}")
+        click.echo(f"Processing {input_file}", err=True)
     # ...
 
 if __name__ == '__main__':
@@ -42,8 +42,8 @@ if __name__ == '__main__':
 [project.scripts]
 mycli = "my_package.cli:cli"
 
-[project.optional-dependencies]
-cli = ["click>=8.0"]
+[project]
+dependencies = ["click>=8.0"]
 ```
 
 ## Common Patterns

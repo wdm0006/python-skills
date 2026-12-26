@@ -45,8 +45,11 @@ A green `cargo build` proves nothing about style or lints. Run all four, and mak
 clippy warnings **fail** — otherwise the lint job is decorative:
 
 ```yaml
-- uses: dtolnay/rust-toolchain@stable      # pin the toolchain, not "latest"
-  with: { components: rustfmt, clippy }
+- uses: dtolnay/rust-toolchain@master
+  with:
+    toolchain: ${{ matrix.rust }}  # matrix below
+    components: rustfmt, clippy
+- run: rustc --version
 - run: cargo fmt --all --check              # formatting is a gate, not a suggestion
 - run: cargo clippy --all-targets --all-features -- -D warnings
 - run: cargo test --all-features

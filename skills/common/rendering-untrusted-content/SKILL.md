@@ -49,7 +49,7 @@ ALLOWED_TAGS = {
     "a", "img", "table", "thead", "tbody", "tr", "th", "td",
 }
 ALLOWED_ATTRS = {
-    "a": {"href", "title", "rel"},
+    "a": {"href", "title"},
     "img": {"src", "alt", "title"},
     "th": {"style", "align"},
     "td": {"style", "align"},
@@ -64,6 +64,8 @@ def _markdown(text: str) -> Markup:
         filter_style_properties={"text-align"},   # see below
     ))
 ```
+
+Leave `rel` to nh3’s default link policy. Allowing it explicitly conflicts with the default link_rel setting.
 
 **Do not hand-roll the allowlist logic.** Use a maintained HTML sanitizer
 (`nh3`, the Rust/ammonia-backed successor to `bleach`). Regex-stripping `<script>`

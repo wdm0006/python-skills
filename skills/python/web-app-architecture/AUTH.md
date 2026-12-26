@@ -193,12 +193,13 @@ from fastapi import Request
 
 def trusted_client_ip(request: Request, *, trusted_proxy_hops: int = 1) -> str:
     peer = request.client.host if request.client else "unknown"
-    forwarded = request.headers.get("x-forwarded-for")
+    values = request.headers.getlist("x-forwarded-for")
+    forwarded = values[0] if len(values) == 1 else None
     if not forwarded or trusted_proxy_hops < 1:
         return peer
 
     chain = [part.strip() for part in forwarded.split(",")]
-    if len(chain) < trusted_proxy_hops:
+    if len(chain) < trusted_proxy_hops or not all(chain):
         return peer
 
     try:
@@ -207,6 +208,8 @@ def trusted_client_ip(request: Request, *, trusted_proxy_hops: int = 1) -> str:
     except ValueError:
         return peer
 ```
+
+Use the original socket peer for fallback. A repeated header falls back to that peer. Never use a fallback proxy address to grant privileged access.
 
 This is safe only when the application is reachable exclusively through those
 proxies and the edge proxy overwrites or appends the header as expected. If the

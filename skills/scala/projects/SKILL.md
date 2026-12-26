@@ -28,7 +28,7 @@ lazy val root = (project in file("."))
       "org.scalameta" %% "munit" % "1.0.0" % Test
     ),
     // fail the build on warnings in CI-critical code
-    scalacOptions ++= Seq("-deprecation", "-feature", "-Wunused:all")
+    scalacOptions ++= Seq("-deprecation", "-feature", "-Wunused:all", "-Werror")
   )
 ```
 

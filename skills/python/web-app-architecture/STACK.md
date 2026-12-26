@@ -17,12 +17,14 @@ layers. Names use `myapp`; the env prefix is `MYAPP_`.
 ```toml
 [project]
 name = "myapp"
+version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
     "sqlalchemy[asyncio]>=2.0.36",
     "asyncpg>=0.30",
+    "aiosqlite>=0.20",
     "alembic>=1.14",
     "pydantic-settings>=2.6",
     "stripe>=15.2",
@@ -67,6 +69,7 @@ Manage with **uv** only: `uv sync`, `uv run pytest`, `uv add <pkg>`. Commit `uv.
 
 ```python
 from functools import lru_cache
+from typing import Literal
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -74,7 +77,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="MYAPP_", env_file=".env", extra="ignore")
 
-    environment: str = "development"
+    environment: Literal["development", "test", "staging", "production"] = "development"
     secret_key: str = "dev-insecure-change-me"
     database_url: str = "sqlite+aiosqlite:///./local.db"
     cors_origins_raw: str = ""
@@ -106,8 +109,10 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _guard_prod(self):
         if self.is_prod:
-            if self.secret_key == "dev-insecure-change-me":
+            if not self.secret_key.strip() or self.secret_key.strip() == "dev-insecure-change-me":
                 raise ValueError("MYAPP_SECRET_KEY must be set in production")
+            if not self.db_url.startswith("postgresql+asyncpg://"):
+                raise ValueError("Configure production Postgres")
             if "*" in self.cors_origins:
                 raise ValueError("wildcard CORS not allowed in production")
         return self
