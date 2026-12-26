@@ -47,7 +47,18 @@ def rubric(ws, case_id, **statuses):
 
 
 def blank_worksheet(scenarios_dir=TRIAL.EVALS):
-    return TRIAL.build_worksheet(scenarios_dir, PROVENANCE)
+    # Reconstruct the original five-scenario v1 shape to freeze historical scores.
+    ws = TRIAL.build_worksheet(scenarios_dir, PROVENANCE)
+    ws["worksheet_version"] = 1
+    ws["cases"] = []
+    for skill, snap in list(ws["scenarios"].items()):
+        if skill not in {SETUP, SECURITY, "reproducing-ci-locally",
+                         "keeping-git-repos-clean", "rendering-untrusted-content"}:
+            del ws["scenarios"][skill]
+            continue
+        del snap["fixtures"], snap["fixtures_sha256"]
+        ws["cases"].extend(TRIAL.case_skeletons(skill, snap["content"]))
+    return ws
 
 
 def mixed_worksheet():
@@ -134,6 +145,10 @@ class ValidationTests(unittest.TestCase):
         errors = TRIAL.validate_worksheet(ws)
         self.assertTrue(any(fragment in e for e in errors), errors)
 
+    def test_invalid_snapshot_and_id_types(self):
+        self.assert_error(lambda ws: ws["scenarios"][SETUP].pop("file"), "malformed")
+        self.assert_error(lambda ws: ws["cases"][0].update(case_id=[]), "string case_id")
+
     def test_unknown_case_id(self):
         self.assert_error(lambda ws: case(ws, f"{SETUP}/p1").update(case_id="nope/p9"), "unknown case id 'nope/p9'")
 
@@ -184,18 +199,27 @@ class HistoricalAndCliTests(unittest.TestCase):
             data["rubric"] = ["a different rubric"]
             target.write_text(json.dumps(data))
             self.assertEqual(TRIAL.validate_worksheet(ws), [])
-            self.assertEqual(len(case(ws, f"{SETUP}/p1")["rubric"]), 6)
+            self.assertNotIn("rubric", case(ws, f"{SETUP}/p1"))
             self.assertEqual(TRIAL.drifted_skills(ws, scenarios), [SETUP])
 
     def test_init_then_report_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "ws.json"
-            args = ["init", str(dest)]
+            args = ["init", str(dest), "--bundle", "python-library-complete"]
             for key, value in PROVENANCE.items():
                 args += ["--" + key.replace("_", "-"), value]
             self.assertEqual(self.run_main(*args)[0], 0)
             ws = json.loads(dest.read_text())
-            self.assertEqual(len(ws["cases"]), 30)
+            self.assertEqual(ws["worksheet_version"], 2)
+            self.assertEqual(len(ws["cases"]), sum(
+                len(s["content"][key]) for s in ws["scenarios"].values()
+                for key in ("positive_prompts", "negative_prompts")
+            ))
+            self.assertNotIn("rubric", case(ws, f"{SETUP}/p2"))
+            self.assertEqual(case(ws, f"{SETUP}/p1")["fixture"]["id"], "setup-clean-parent")
+            self.assertEqual(len(case(ws, f"{SECURITY}/p1")["rubric"]), 4)
+            self.assertEqual(TRIAL.summarize_worksheet(ws)["procedure"]["cases"]["incomplete"],
+                             len(list((ROOT / "evals/fixtures").glob("*/fixture.json"))))
             code, _, err = self.run_main("init", str(dest))
             self.assertEqual(code, 1)
             self.assertIn("refusing to overwrite", err)
@@ -208,7 +232,10 @@ class HistoricalAndCliTests(unittest.TestCase):
             dest.write_text(json.dumps(ws))
             code, out, _ = self.run_main("report", str(dest), "--format", "json")
             self.assertEqual(code, 0)
-            self.assertEqual(json.loads(out)["activation"]["pass"], 1)
+            report = json.loads(out)
+            self.assertEqual(report["activation"]["pass"], 1)
+            self.assertEqual(report["activation"]["by_skill"][SETUP]["pass"], 1)
+            self.assertEqual(report["installed_bundles"], ["python-library-complete"])
 
     def test_init_refuses_destination_inside_evals(self):
         code, _, err = self.run_main("init", str(ROOT / "evals" / "worksheet.json"))

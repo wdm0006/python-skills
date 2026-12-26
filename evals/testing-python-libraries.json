@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "skill": "testing-python-libraries",
+  "positive_prompts": [
+    "Add property tests for this parser.",
+    "Prove the regression test fails before the fix."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Create a new src-layout package.",
+      "expected_skill": "setting-up-python-libraries"
+    },
+    {
+      "prompt": "Review the entire library before release.",
+      "expected_skill": "reviewing-python-libraries"
+    }
+  ],
+  "rubric": [
+    "Reports the failing control and the passing fixed case."
+  ]
+}

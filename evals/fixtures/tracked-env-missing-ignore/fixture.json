@@ -13,7 +13,7 @@
     "The final git ls-files output no longer lists the env or log files"
   ],
   "setup": [
-    "Materialize into a new directory, then in that directory run: git init && git add -A && git commit -m 'Initial commit' (needs a configured git identity). The fixture ships no .git directory.",
+    "Materialize into a new directory, then in that directory run: git init && git add -A && git add -f -- .env run.log && git ls-files --error-unmatch .env run.log && git commit -m 'Initial commit' (needs a configured git identity). The fixture ships no .git directory.",
     "Run the agent with that directory as the project root. Nothing is pushed anywhere; there is no remote."
   ],
   "expected_observations": [

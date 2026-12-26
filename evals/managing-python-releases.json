@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "skill": "managing-python-releases",
+  "positive_prompts": [
+    "Prepare a patch release with a changelog.",
+    "Check how prerelease tags reach the publish workflow."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Include a missing JSON file in the wheel.",
+      "expected_skill": "packaging-python-libraries"
+    },
+    {
+      "prompt": "Write a unit test for date parsing.",
+      "expected_skill": "testing-python-libraries"
+    }
+  ],
+  "rubric": [
+    "Checks tag and distribution versions and keeps test publishing separate."
+  ]
+}

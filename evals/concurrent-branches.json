@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "skill": "concurrent-branches",
+  "positive_prompts": [
+    "Resolve two PRs editing a generated registry.",
+    "Rebase my change over a parallel catalog update."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Remove a tracked virtual environment.",
+      "expected_skill": "keeping-git-repos-clean"
+    },
+    {
+      "prompt": "Reproduce this CI lint command locally.",
+      "expected_skill": "reproducing-ci-locally"
+    }
+  ],
+  "rubric": [
+    "Identifies conflicting sources and regenerates derived output after merging."
+  ]
+}

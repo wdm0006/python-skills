@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "skill": "building-python-mcp-servers",
+  "positive_prompts": [
+    "Expose public settings through an MCP tool.",
+    "Test my FastMCP tool error contract."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Design a browser login flow in FastAPI.",
+      "expected_skill": "building-python-web-apps"
+    },
+    {
+      "prompt": "Add property-based tests for a parser.",
+      "expected_skill": "testing-python-libraries"
+    }
+  ],
+  "rubric": [
+    "Shows a permitted tool call and a rejected request with stable errors."
+  ]
+}

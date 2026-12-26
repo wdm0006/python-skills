@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "skill": "running-github-actions-efficiently",
+  "positive_prompts": [
+    "Cancel redundant branch builds.",
+    "Reduce duplicated work in my CI matrix."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Grant one job PR comment access.",
+      "expected_skill": "permissioning-ci-workflows"
+    },
+    {
+      "prompt": "Reproduce the failing workflow locally.",
+      "expected_skill": "reproducing-ci-locally"
+    }
+  ],
+  "rubric": [
+    "Shows triggers and verifies required checks still execute."
+  ]
+}

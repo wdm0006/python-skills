@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "skill": "permissioning-ci-workflows",
+  "positive_prompts": [
+    "Explain a denied PR comment from a workflow.",
+    "Scope the token for a release job."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Avoid running duplicate build jobs.",
+      "expected_skill": "running-github-actions-efficiently"
+    },
+    {
+      "prompt": "Run the failing matrix test locally.",
+      "expected_skill": "reproducing-ci-locally"
+    }
+  ],
+  "rubric": [
+    "Shows job permissions and distinguishes fork behavior."
+  ]
+}
