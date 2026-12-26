@@ -372,6 +372,31 @@ class QuoteStyleTests(unittest.TestCase):
         self.assertNotIn("git push", output)
         self.assertEqual(self.pyproject.read_text(), before)
 
+    def test_multiline_example_and_commented_header(self):
+        text = '[project] # metadata\r\nname = "demo"\r\ndescription = """\r\nversion = "1.2.3"\r\n"""\r\n'
+        self.pyproject.write_bytes((text + 'version = "1.2.3"\r\n').encode())
+        cfg = self.project / "setup.cfg"
+        cfg.write_text("[metadata]\nversion = 1.2.3\n[other]\nversion = 1.2.3\n")
+        for name in ["demo", "other"]:
+            package = self.project / "src" / name
+            package.mkdir(parents=True)
+            (package / "__init__.py").write_text("__version__ = '1.2.3'\n")
+        self.assertEqual(self.run_main("patch")[0], 0)
+        self.assertEqual(self.pyproject.read_bytes(), (text + 'version = "1.2.4"\r\n').encode())
+        self.assertEqual(cfg.read_text(), "[metadata]\nversion = 1.2.4\n[other]\nversion = 1.2.3\n")
+        self.assertIn("1.2.3", (package / "__init__.py").read_text())
+        self.assertIn("1.2.4", (package.parent / "demo/__init__.py").read_text())
+
+    def test_refusal_leaves_companions_untouched(self):
+        self.write('"', 'version = """1.2.3"""')
+        cfg = self.project / "setup.cfg"
+        cfg.write_text("[metadata]\nversion = 1.2.3\n")
+        log = self.project / "CHANGELOG.md"
+        log.write_text(CHANGELOG)
+        self.assertEqual(self.run_main("patch", "--changelog")[0], 1)
+        self.assertEqual(cfg.read_text(), "[metadata]\nversion = 1.2.3\n")
+        self.assertEqual(log.read_text(), CHANGELOG)
+
     def test_same_version_is_not_reported_as_failure(self):
         self.write("'")
 
