@@ -170,6 +170,9 @@ what makes it red, and whether you fixed it. And **confirm green after the run
 finishes** rather than writing "should be green" — a prediction stated as an
 outcome is the same defect as an overstated headline, one artifact over.
 
+For a proposed fix, rerun the original reproduction and [verify the tested
+revision](../concurrent-branches/DELIVERY.md) before reporting delivery.
+
 ## Withdraw published claims where you published them
 
 A wrong claim that has been read does not become unwritten when you stop

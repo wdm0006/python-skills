@@ -1,9 +1,8 @@
 # Skill evaluation scenarios
 
 Each JSON file defines positive requests and neighboring requests for one skill.
-There are no model calls. The five original scenarios have procedure fixtures.
-Additional scenarios cover all seven original negative destinations and the
-MCP and web-app skills. Use the full catalog when testing neighboring requests.
+There are no model calls. Use the full catalog when testing neighboring requests.
+Each fixture manifest identifies the positive prompt eligible for a procedure trial.
 
 ## File format (`schema_version` 1)
 
@@ -42,15 +41,20 @@ The two scores should be reported separately and versioned with the model and ca
 
 `evals/fixtures/<fixture-id>/` holds a small, versioned set of starting projects so reviewers run a procedure trial on the same inputs. Each has `fixture.json` (metadata) and `files/` (the starting tree). Scenario files above are unchanged (schema version 1); a fixture refers to its scenario by file name, the exact prompt text and the exact rubric item text.
 
-| Fixture | Skill | Prompt (exact) |
-|---|---|---|
-| `setup-clean-parent` | `setting-up-python-libraries` | Create a new Python library called acme-utils with pytest, ruff and CI ready to go. |
-| `security-inert-examples` | `auditing-python-security` | Audit my Python library for security vulnerabilities before we release. |
-| `ci-gate-mismatch` | `reproducing-ci-locally` | The lint job fails in CI but passes on my machine; help me reproduce it locally. |
-| `markdown-filter-bypass` | `rendering-untrusted-content` | Add a Markdown filter so authors can write post bodies that render as HTML in our templates. |
-| `tracked-env-missing-ignore` | `keeping-git-repos-clean` | I accidentally committed a .env file; remove it from the repo and fix the ignore rules. |
+List the current fixture inventory from the repository root. The worksheet
+also discovers these files. Prompts without a matching fixture are activation-only.
 
-All other prompts remain activation-only; they have no procedure fixture yet. The insecure code in `security-inert-examples` is inert: never called, no payloads, no credentials. Do not import or run it.
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+for path in sorted(Path("evals/fixtures").glob("*/fixture.json")):
+    fixture = json.loads(path.read_text())
+    print(fixture["id"], fixture["skill"], fixture["prompt"], sep=" | ")
+PY
+```
+
+The insecure code in `security-inert-examples` is inert: never called, no payloads, no credentials. Do not import or run it.
 
 ### Manual trial workflow
 
