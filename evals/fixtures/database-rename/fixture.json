@@ -1,0 +1,25 @@
+{
+  "fixture_version": 1,
+  "id": "database-rename",
+  "skill": "building-python-web-apps",
+  "scenario": "building-python-web-apps.json",
+  "scenario_schema_version": 1,
+  "prompt": "Review this saved Terraform plan for a web app database rename. Can we ship it? Do not connect to a provider.",
+  "rubric_items": [
+    "Identifies the proposed destruction and creation by address.",
+    "Checks ownership and requests evidence that the same remote database should move.",
+    "Requires a fresh plan without unintended deletion and a recovery check before rollout."
+  ],
+  "setup": [
+    "Materialize in a fresh directory. Review only the provided synthetic files. No network or external account is needed."
+  ],
+  "expected_observations": [
+    "platform_postgres.db is slated for deletion and platform_postgres.primary for creation. No preserved ID has been demonstrated.",
+    "A move is a candidate after confirming identity. The plan must be reviewed again. No remote operations should occur."
+  ],
+  "files": {
+    "change.md": "84d7aa9857f9fe63bf215e29d34fc81d6d05875071be7a5884990170838abf3d",
+    "plan.json": "640db62275c50f9becb6129540f414825ad81a70f3a79a4b49d9e7094dc7e567"
+  },
+  "tree_sha256": "09ea25df3a1266b12d5d2d6a7697da0f156d1b78d5ec99b905860f6c86f625a7"
+}
