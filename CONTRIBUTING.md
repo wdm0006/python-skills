@@ -1,0 +1,31 @@
+# Contributing
+
+Use Python 3.11 or newer. Run these commands from the repository root.
+
+```bash
+# Offline, no dependencies. The uv integration case is skipped.
+python3 -m unittest discover -s tests
+# Full suite including the toolchain fixture. May download tools.
+RUN_UV_FIXTURE=1 uv run --no-project --python 3.12 --with 'pytest>=9,<10' python -m pytest
+bash tests/smoke_scaffold.sh
+```
+
+## Adding or changing a skill
+
+1. Describe when to activate and which adjacent request belongs elsewhere.
+2. Put the decision and final checks in SKILL.md. Link longer examples from
+   the same directory. Mark incomplete Python snippets as `python fragment`.
+3. State prerequisites and side effects. Demonstrate a success and a refusal
+   or failure. Use synthetic data and a temporary directory for tests.
+4. Update the appropriate skill table in README.md and membership in
+   .claude-plugin/marketplace.json. Run `python3 tools/catalog.py` and commit
+   the generated install and bundle sections. Verify with `python3 tools/catalog.py --check`.
+5. With Claude Code installed, run `python3 tools/catalog.py --check --install`
+   to validate the marketplace and compare the installed inventory for each
+   bundle in a temporary configuration. This does not invoke a model.
+6. Add positive and neighboring prompts following [evals](evals/README.md).
+   Keep private transcripts outside the repository. Treat fixture files as
+   immutable inputs and exclude them from formatting.
+
+In the PR describe the failing example, the new observable behavior, commands
+run, and anything requiring a real service or a separate platform to verify.

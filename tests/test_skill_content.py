@@ -1,4 +1,5 @@
 import ast
+import tempfile
 import re
 import unittest
 from pathlib import Path
@@ -129,8 +130,9 @@ class SkillContentTests(unittest.TestCase):
                 self.assertEqual(missing, [], "broken relative links")
 
     def test_link_scanner_ignores_fenced_code(self):
-        sample = ROOT / "tests" / "_fence_probe.md"
-        self.addCleanup(lambda: sample.unlink(missing_ok=True))
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        sample = Path(tmp.name) / "probe.md"
         sample.write_text(
             "[ok](https://x.y/z) [anchor](#a) [mail](mailto:a@b.c)\n"
             "```md\n[gone](nope.md)\n```\n"

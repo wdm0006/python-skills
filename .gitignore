@@ -33,3 +33,12 @@ htmlcov/
 
 # Linting
 .ruff_cache/
+
+# Local settings and review records. Keep synthetic fixture files visible.
+.env
+.env.*
+!.env.example
+*.log
+!evals/fixtures/**/files/.env
+!evals/fixtures/**/files/run.log
+/trials/

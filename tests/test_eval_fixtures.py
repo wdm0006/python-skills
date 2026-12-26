@@ -1,6 +1,5 @@
-import copy
 import importlib.util
-import json
+import os
 import shutil
 import subprocess
 import sys
@@ -126,10 +125,13 @@ class MaterializerTests(unittest.TestCase):
             self.assertEqual(run().returncode, 1)
 
 
-@unittest.skipUnless(UV, "uv is required to run the pinned ruff reproduction")
+@unittest.skipUnless(UV and os.environ.get("RUN_UV_FIXTURE") == "1", "uv is required to run the pinned ruff reproduction")
 class CiReproductionTests(unittest.TestCase):
     def run_cmd(self, spec, cwd):
-        return subprocess.run(spec["argv"], cwd=cwd, capture_output=True, text=True).returncode
+        result = subprocess.run(spec["argv"], cwd=cwd, capture_output=True, text=True, timeout=120)
+        if result.returncode not in (0, 1):
+            self.fail(f"{spec['argv']} exited {result.returncode}\n{result.stdout}\n{result.stderr}")
+        return result.returncode
 
     def test_local_passes_workflow_fails_and_alignment_fixes_it(self):
         repro = MATERIALIZE.load_manifest("ci-gate-mismatch")["reproduction"]
