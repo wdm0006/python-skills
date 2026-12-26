@@ -88,104 +88,13 @@ Either report the partial count and check it in, or make the unit of work atomic
 (one transaction, one commit) so "some of it happened" is not a reachable state.
 Pick one deliberately; the default — raise and discard the count — is the bug.
 
-## Decoding persisted data is not validation
+## Checkpoint validation and persistence
 
-A file can be valid JSON and still poison a resumed run or a status report.
-Treat saved source data as an input boundary, even when the job originally
-wrote it: files can be edited, imported, or left behind by older versions.
-Before calculating totals or pending work, validate the record's meaning:
+Validate persisted types and ranges before resuming. Reject unusable state
+explicitly and replace the file atomically with the intended permissions.
+Test an interrupted write against a previously valid checkpoint.
 
-- **Identity matches the requested source.** A file selected by one account's
-  name must not silently accept a different embedded account identity. Pass the
-  expected identity into the loader and compare using the service's identity
-  rules.
-- **Dates and counts are valid.** Parse real calendar dates, not just a
-  `YYYY-MM-DD` shape, and require non-negative integer counts. Reject booleans
-  where the language treats them as integers.
-- **Record keys are unique.** Two rows for the same source/day can inflate totals
-  or make pending-work arithmetic disagree with a later map-based merge. Reject
-  duplicates unless the format explicitly defines how they combine; do not let
-  each reader invent its own sum-or-last-write policy.
-
-Put these checks in one shared loader/validator used by sync, import, and status
-(including machine-readable status). A status command that independently decodes
-JSON bypasses the guard and can confidently report a corrupted total even when
-sync correctly refuses the same file. Atomic writes prevent torn files; they do
-not establish these semantic invariants.
-
-Test through the real command boundary with an offline remote stub: seed a file
-with a mismatched identity, an impossible date, a negative count, and duplicate
-dates **in separate cases**. Assert non-zero exit, a diagnostic identifying the
-file and invalid field/key, no normal success total, and no state mutation. Keep
-a valid zero-count record as a control. A single file containing every defect
-only proves that the first validation check ran.
-
-## Write the checkpoint file atomically, and pin its mode
-
-A checkpoint that is written in place (`os.WriteFile`, `open(path, "w")`) is
-truncated before it is rewritten. A crash, a kill, or a full disk in that window
-leaves an empty or half-written file, and the next run either fails to parse it or
-— worse — treats it as "no state" and redoes (or re-posts) everything.
-
-Write a sibling temp file in the **same directory**, flush it to disk, then rename
-over the destination. Rename within one filesystem is atomic; across filesystems it
-is a copy, so never put the temp file in `/tmp`.
-
-```go
-func saveAtomic(path string, data []byte) error {
-    tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.tmp")
-    if err != nil {
-        return err
-    }
-    defer os.Remove(tmp.Name())               // no-op after a successful rename
-    if _, err := tmp.Write(data); err != nil {
-        tmp.Close()
-        return err
-    }
-    if err := tmp.Sync(); err != nil {        // data on disk before the rename
-        tmp.Close()
-        return err
-    }
-    if err := tmp.Close(); err != nil {
-        return err
-    }
-    if err := os.Chmod(tmp.Name(), 0o644); err != nil { // see below
-        return err
-    }
-    return os.Rename(tmp.Name(), path)
-}
-```
-
-```python
-def save_atomic(path: Path, data: bytes) -> None:
-    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-        os.chmod(tmp, 0o644)
-        os.replace(tmp, path)                 # atomic, overwrites on all platforms
-    except BaseException:
-        Path(tmp).unlink(missing_ok=True)
-        raise
-```
-
-Things this changes that are easy to miss:
-
-- **The file mode changes.** Temp-file helpers create `0600`; an in-place write
-  preserves an existing file's mode and otherwise applies the umask. Decide the mode
-  deliberately and `chmod` explicitly, or the first atomic save quietly makes a
-  shared state file unreadable to the other user or container that reads it. A test
-  that seeds a `0600` file and checks the mode after saving exposes the difference.
-- **Name temp files so directory scans ignore them.** Code that lists state files by
-  suffix (`*.json`) must not pick up an abandoned temp from a crashed run. End temps
-  in `.tmp` and keep the suffix check exact.
-- **Failure must clean up.** Remove the temp on every error path, and test that a
-  failed write leaves the previous file intact and no stray temp behind.
-- **Write the whole file or none of it.** Atomic replace protects against torn
-  writes, not against two concurrent writers; those still need a lock or a single
-  writer.
+See [Checkpoint validation and persistence](CHECKPOINTS.md) for examples and failure cases.
 
 ## Per-item tolerance must be decided *before* the shared error handler
 
@@ -300,152 +209,13 @@ result — the failure it exists to catch passes silently.
 - Better still, key the parse on an authoritative attribute (a `data-date`,
   an ID) rather than display text, so locale and wrapping can't matter.
 
-## Harden the request itself when you fetch HTML
+## Fetching and incremental backfills
 
-Fetching a public web page (no API) with a library's convenience call fails in
-three quiet ways, all fixed in the request rather than the parser:
+Set timeouts and a retry budget per unit of work. Keep cursors stable across
+retries, include boundary records and deduplicate them. Give trailing windows
+a separate backfill path. Test overlapping pages and partial failure.
 
-- **No timeout.** Many stdlib/convenience clients (`http.Get`, `urllib` without
-  `timeout=`) wait forever on a stalled connection, so one dead page hangs a
-  nightly job. Use an explicit client with a deadline, held in one package-level
-  variable so tests can swap it.
-- **Default client User-Agent.** Some sites answer the stock agent string of a
-  language runtime with a 403 or a bot page that parses to "zero rows". Send a
-  descriptive UA.
-- **Locale-dependent text.** A parser keyed on English display text returns
-  zero on a localized page — and zero is indistinguishable from "quiet period".
-  Pin `Accept-Language` on the request. This narrows the failure; it does not
-  replace keying on a machine-readable attribute (see above).
-
-```go
-var scrapeClient = &http.Client{Timeout: 30 * time.Second}
-
-req, _ := http.NewRequest("GET", url, nil)
-req.Header.Set("User-Agent", "my-sync-job page fetcher")
-req.Header.Set("Accept-Language", "en-US,en;q=0.9")
-resp, err := scrapeClient.Do(req)
-```
-
-Probe the live endpoint once with the stock client to confirm it really is
-rejected before adding headers you cannot justify.
-
-## Bound every retry, and count per unit of work
-
-A `continue` on a "retry" signal, inside a pagination loop, with no counter,
-re-requests the same page forever against a persistent 403 or 429. The job does
-not crash — it hangs, which no timeout-free supervisor will ever notice.
-
-```python
-MAX_RETRIES = 5
-
-retries = 0                       # per page, not per run
-while True:
-    r = get(url, params={"page": page})
-    if is_rate_limited(r):
-        if retries >= MAX_RETRIES:
-            return items, False   # partial + incomplete flag; warn loudly
-        wait_for_reset(r)
-        retries += 1
-        continue
-    retries = 0                   # reset after any success
-    ...
-```
-
-Counting **per unit of work** and resetting after a success is what lets a long
-multi-page fetch ride out repeated rate limits while still bounding retries of a
-single stuck page. A per-run counter kills legitimate long jobs; no counter hangs
-forever.
-
-**Write down whose job the waiting is.** If the shared handler already slept
-until the reset timestamp before returning `"retry"`, a caller that adds its own
-`sleep(60)` double-waits — a bug that is invisible in output and only shows up as
-a job that takes twice as long as it should. Document the contract once ("the
-wait already happened; re-request now") and hold every new caller to it.
-
-## Incremental cursors: re-include the boundary
-
-A job that stores `last_sync` as a timestamp but compares at day granularity
-loses the boundary day permanently:
-
-```python
-# Bad — skips days <= since. Anything that happened later on the same calendar
-# day as the last sync is never re-fetched, and that day's count freezes.
-if day_date <= since:
-    continue
-
-# Good — truncate the cursor to the comparison's granularity and re-include the
-# boundary. Merging is keyed by date, so re-processing that day is idempotent.
-if day_date < since.date():
-    continue
-```
-
-The general rule: an incremental cursor must be exclusive only at the exact
-granularity it is stored at. If your merge step is keyed and idempotent — and it
-should be — re-processing the boundary unit costs nothing and closes the hole.
-
-Granularity is only half of it. The other half is **which zone each side of the
-comparison is expressed in** — and getting that wrong produces a bug whose
-direction depends on where the job runs.
-
-The setup is ordinary: the cursor is stamped with a wall-clock `now()` in the
-machine's local zone, while the remote keys its data by `YYYY-MM-DD` in UTC. The
-obvious fix — truncate the cursor "to a day" — is a silent no-op, because it
-truncates in whatever zone the cursor happens to carry:
-
-```python
-# Bad — midnight *local*. West of UTC that lands after the UTC-parsed boundary
-# day, so the boundary day is still skipped — the exact hole you set out to close.
-since_day = since.replace(hour=0, minute=0, second=0, microsecond=0)
-day = datetime.strptime(row["date"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
-if day < since_day:
-    continue
-
-# Good — convert the cursor into the zone the remote's days are defined in,
-# *then* truncate. Both sides now denote the same instant.
-since_day = since.astimezone(timezone.utc).replace(
-    hour=0, minute=0, second=0, microsecond=0
-)
-```
-
-For a cursor of `2024-01-15T14:00`, the bad version skips the boundary day at
-UTC-5 but not at UTC or UTC+1. Comparing calendar *dates* instead
-(`day.date() < since.date()`) has the same defect mirrored: east of UTC the local
-date runs ahead of the UTC date, so a cursor of `2024-01-16T00:30+01:00` skips
-UTC day `01-15` — which was the incomplete one.
-
-So the sign of the offset decides which failure you get: west of UTC you
-over-fetch (free, if the merge is idempotent), east of UTC you silently
-under-collect. Both look identical from a UTC runner.
-
-Two rules:
-
-- **Normalize both sides to one explicitly named zone before comparing** — not to
-  "whichever zone each value already carries." `astimezone()` on a *naive* cursor
-  assumes local, which is right only if local `now()` is what stamped it.
-- **Better, remove the zone from the comparison entirely**: store the cursor in
-  the units you compare at — the remote's own `YYYY-MM-DD` string, or an
-  explicitly-UTC instant — so no later reader has to guess what it meant.
-
-## A trailing window needs a backfill entry point
-
-An incremental sync that only ever fetches "the last N days" (or "since the
-cursor") can never recover history older than that window: a first run, a
-widened scope, a wiped checkpoint, or a source that was added late all stay
-permanently incomplete. Worse, the full-history fetcher often already exists but
-is wired to a *different* path (for example, importing a second account), so the
-primary account has no way to reach it.
-
-- Give the primary path an explicit, opt-in full-history mode (`--full-history`,
-  `--since <date>`) that reuses the same fetcher, checkpointing and idempotent
-  merge as the incremental path. Do not make it implicit on "cursor missing"
-  alone if that could trigger an unexpected quota-heavy run.
-- Confirm the routing by experiment rather than by reading names: run the real
-  command against a stub of the remote and record which fetch function and which
-  date range it requested.
-- A destructive rebuild guard (see the dedicated-repository check) may reject
-  the very scaffolding that scheduled operation adds, such as a workflow file
-  tracked in the same repository. Decide the recovery story for scheduled
-  runs explicitly; do not loosen the guard wholesale.
+See [Fetching and incremental backfills](FETCHING.md) for examples and failure cases.
 
 ## Dry-run must perform every in-memory mutation the real run does
 
@@ -496,38 +266,12 @@ not just the one you noticed. Test it by running the merge on input whose natura
 order differs from the expected one and asserting the exact output order — and
 ideally that a second no-op sync produces a byte-identical file.
 
-## Compensate reserved resources when the work never happens
+## Releasing reservations
 
-Jobs that consume quota, credits, or seats reserve *before* doing the work — the
-right order, since the alternative is unbounded free work. The reservation itself
-should be a single conditional update, which is race-free and needs no lock:
+Track the reservation owner. Compensate once if work never starts, and
+reconcile uncertain outcomes before returning capacity to the pool.
 
-```sql
-UPDATE subscriptions SET usage = usage + 1
- WHERE id = :id AND usage < :limit      -- rowcount == 0 → over quota → 429
-```
-
-What is usually missing is the compensating path. Every one of these charges the
-customer for nothing: the enqueue after the reservation raises; the job
-dead-letters after its retries; the job record expires and the worker returns
-without even dead-lettering. On a small plan, one blip is a double-digit
-percentage of the month.
-
-```sql
-UPDATE subscriptions SET usage = usage - 1
- WHERE id = :id AND usage > 0           -- never goes negative
-```
-
-Three details that make refunds safe:
-
-- **Record which period you reserved against** and skip the refund if the
-  subscription has since rolled over — otherwise a late refund decrements a
-  freshly-zeroed counter and grants free work.
-- **Take bare identities, not a request-scoped auth object**, so the background
-  worker can call the same function the request path does.
-- **Refund on every terminal non-completion**, including the paths that look like
-  nothing happened: the worker's missing-record branch should dead-letter rather
-  than bare-return, so it is a failure you can see and act on.
+See [Releasing reservations](QUOTAS.md) for examples and failure cases.
 
 ## Testing these paths
 

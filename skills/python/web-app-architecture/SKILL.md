@@ -9,6 +9,8 @@ An opinionated, batteries-included blueprint for shipping a small-to-mid SaaS ap
 solo or with a small team. It favors **boring, well-understood pieces wired the same
 way every time** so a new app reaches "auth + billing + deploy" in hours, not weeks.
 
+For schema changes, use the [migration and rollback guide](MIGRATIONS.md).
+
 ## The Default Stack
 
 | Concern        | Default                                                        |
