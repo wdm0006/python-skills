@@ -11,12 +11,13 @@ import argparse
 import datetime
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 EVALS = Path(__file__).resolve().parent
-WORKSHEET_VERSION = 1
+WORKSHEET_VERSION = 2
 PROVENANCE = ("trial_id", "trial_date", "catalog_commit", "client", "model", "reviewer")
 ACTIVATION_STATUSES = ("pending", "observed", "unobserved")
 RUBRIC_STATUSES = ("pass", "fail", "not-applicable", "unscored")
@@ -36,8 +37,12 @@ def blank_text(value) -> bool:
     return not isinstance(value, str) or not value.strip()
 
 
-def case_skeletons(skill: str, content: dict) -> list[dict]:
+def case_skeletons(skill: str, content: dict, fixtures=None) -> list[dict]:
     cases = []
+    if fixtures is not None and (
+        not isinstance(fixtures, dict) or fixtures.keys() - set(content["positive_prompts"])
+    ):
+        raise WorksheetError(f"invalid fixture mapping for {skill}")
     for n, prompt in enumerate(content["positive_prompts"], 1):
         cases.append(
             {
@@ -53,6 +58,17 @@ def case_skeletons(skill: str, content: dict) -> list[dict]:
                 ],
             }
         )
+        if fixtures is not None:
+            case = cases[-1]
+            fixture = fixtures.get(prompt)
+            if fixture is None:
+                del case["rubric"]
+            else:
+                items = fixture["rubric_items"]
+                if not items or any(item not in content["rubric"] for item in items):
+                    raise ValueError("invalid fixture rubric")
+                case["fixture"] = {"id": fixture["id"], "tree_sha256": fixture["tree_sha256"]}
+                case["rubric"] = [r for r in case["rubric"] if r["item"] in items]
     for n, entry in enumerate(content["negative_prompts"], 1):
         cases.append(
             {
@@ -72,6 +88,15 @@ def build_worksheet(scenarios_dir: Path, provenance: dict) -> dict:
     if not files:
         raise WorksheetError(f"no scenario files in {scenarios_dir}")
     scenarios, cases = {}, []
+    fixtures = {}
+    for manifest in sorted((scenarios_dir / "fixtures").glob("*/fixture.json")):
+        record = json.loads(manifest.read_text())
+        entries = fixtures.setdefault(record["skill"], {})
+        if record["prompt"] in entries:
+            raise WorksheetError(f"duplicate prompt mapping in {manifest}")
+        entries[record["prompt"]] = {
+            key: record[key] for key in ("id", "tree_sha256", "rubric_items")
+        }
     for path in files:
         content = json.loads(path.read_text())
         skill = content["skill"]
@@ -81,9 +106,13 @@ def build_worksheet(scenarios_dir: Path, provenance: dict) -> dict:
             "content_sha256": canonical_sha256(content),
             "content": content,
         }
-        cases.extend(case_skeletons(skill, content))
+        mapping = fixtures.get(skill, {})
+        scenarios[skill]["fixtures"] = mapping
+        scenarios[skill]["fixtures_sha256"] = canonical_sha256(mapping)
+        cases.extend(case_skeletons(skill, content, mapping))
     worksheet = {"worksheet_version": WORKSHEET_VERSION}
     worksheet.update({key: provenance.get(key) for key in PROVENANCE})
+    worksheet["installed_bundles"] = provenance.get("installed_bundles", [])
     worksheet["scenarios"] = scenarios
     worksheet["cases"] = cases
     return worksheet
@@ -104,11 +133,14 @@ def validate_worksheet(ws) -> list[str]:
     if not isinstance(ws, dict):
         return ["worksheet must be a JSON object"]
     errors = []
-    if ws.get("worksheet_version") != WORKSHEET_VERSION:
+    if ws.get("worksheet_version") not in (1, WORKSHEET_VERSION):
         errors.append(f"worksheet_version must be {WORKSHEET_VERSION}")
     for key in PROVENANCE:
         if blank_text(ws.get(key)):
             errors.append(f"missing provenance: {key} (fill it in before reporting)")
+    bundles = ws.get("installed_bundles", [])
+    if not isinstance(bundles, list) or any(blank_text(name) for name in bundles):
+        errors.append("installed_bundles must be a list of nonempty names")
     date = ws.get("trial_date")
     if isinstance(date, str) and date.strip():
         try:
@@ -123,8 +155,17 @@ def validate_worksheet(ws) -> list[str]:
     for skill, snap in sorted(scenarios.items()):
         content = snap.get("content") if isinstance(snap, dict) else None
         try:
-            skeletons = case_skeletons(skill, content)
-        except (KeyError, TypeError, AttributeError):
+            if not re.fullmatch("[a-z0-9-]+", skill) or snap["file"] != f"{skill}.json":
+                raise ValueError("unsafe filename")
+            if not re.fullmatch("[0-9a-f]{64}", snap["file_sha256"]):
+                raise ValueError("invalid file digest")
+            fixtures = None
+            if ws.get("worksheet_version") == 2:
+                fixtures = snap["fixtures"]
+                if canonical_sha256(fixtures) != snap["fixtures_sha256"]:
+                    raise ValueError("fixture snapshot changed")
+            skeletons = case_skeletons(skill, content, fixtures)
+        except (KeyError, TypeError, AttributeError, ValueError, WorksheetError):
             errors.append(f"scenario snapshot for {skill!r} is malformed")
             continue
         if canonical_sha256(content) != snap.get("content_sha256"):
@@ -140,6 +181,9 @@ def validate_worksheet(ws) -> list[str]:
             errors.append(f"cases[{index}] must be an object")
             continue
         cid = case.get("case_id")
+        if blank_text(cid):
+            errors.append(f"cases[{index}] needs a string case_id")
+            continue
         if cid in seen:
             errors.append(f"duplicate record for case {cid!r}")
             continue
@@ -173,9 +217,11 @@ def case_errors(case: dict, skeleton: dict) -> list[str]:
             errors.append(f"{cid}: activated_skills must be empty unless activation status is 'observed'")
         if status == "observed" and blank_text(act.get("evidence")):
             errors.append(f"{cid}: observed activation needs evidence")
-    if skeleton["kind"] == "negative":
-        if case.get("rubric"):
-            errors.append(f"{cid}: negative cases carry no rubric records")
+    if case.get("fixture") != skeleton.get("fixture"):
+        errors.append(f"{cid}: fixture does not match snapshot")
+    if "rubric" not in skeleton:
+        if "rubric" in case:
+            errors.append(f"{cid}: activation-only cases carry no rubric records")
         return errors
     records = case.get("rubric")
     if not isinstance(records, list):
@@ -184,6 +230,9 @@ def case_errors(case: dict, skeleton: dict) -> list[str]:
     seen = set()
     for record in records:
         rid = record.get("rubric_id") if isinstance(record, dict) else None
+        if blank_text(rid):
+            errors.append(f"{cid}: missing string rubric_id")
+            continue
         if rid in seen:
             errors.append(f"{cid}: duplicate rubric record {rid!r}")
             continue
@@ -246,6 +295,7 @@ def rate(numerator: int, denominator: int):
 
 def summarize_worksheet(ws: dict) -> dict:
     cases_out = []
+    by_skill = {}
     activation = {"pass": 0, "fail": 0, "unobserved": 0, "unrecorded": 0}
     by_kind = {k: {"pass": 0, "fail": 0, "unobserved": 0, "unrecorded": 0} for k in ("positive", "negative")}
     proc_cases = {"pass": 0, "fail": 0, "incomplete": 0, UNDEFINED: 0}
@@ -258,8 +308,12 @@ def summarize_worksheet(ws: dict) -> dict:
             "activated_skills": list(case["activation"]["activated_skills"]),
         }
         activation[entry["activation"]] += 1
+        counts_for_skill = by_skill.setdefault(case["skill"], dict.fromkeys(activation, 0))
+        counts_for_skill[entry["activation"]] += 1
         by_kind[case["kind"]][entry["activation"]] += 1
-        if case["kind"] == "positive":
+        if "rubric" in case:
+            if "fixture" in case:
+                entry["fixture"] = case["fixture"]
             outcome, counts = procedure_outcome(case)
             entry["procedure"] = outcome
             entry["rubric_counts"] = counts
@@ -272,12 +326,14 @@ def summarize_worksheet(ws: dict) -> dict:
     applicable = scored + items["unscored"]
     return {
         "trial": {key: ws[key] for key in PROVENANCE},
+        "installed_bundles": ws.get("installed_bundles", []),
         "activation": {
             **activation,
             "total": observed + activation["unobserved"] + activation["unrecorded"],
             "observed": observed,
             "rate_observed": rate(activation["pass"], observed),
             "by_kind": by_kind,
+            "by_skill": by_skill,
             "complete": activation["unobserved"] + activation["unrecorded"] == 0,
         },
         "procedure": {
@@ -310,6 +366,8 @@ def render_text(summary: dict, drift: list[str] | None = None) -> str:
         f"Client {t['client']}, model {t['model']}, reviewer {t['reviewer']}",
         summary["note"],
     ]
+    if summary["installed_bundles"]:
+        lines.append("Bundles: " + ", ".join(summary["installed_bundles"]))
     if drift:
         lines.append("Scenarios changed since this trial (snapshot still used): " + ", ".join(drift))
     lines += [
@@ -325,7 +383,7 @@ def render_text(summary: dict, drift: list[str] | None = None) -> str:
     i = p["items"]
     lines += [
         "",
-        "PROCEDURE (rubric items on positive cases)",
+        "PROCEDURE (cases with a recorded rubric)",
         f"  scored items passed {fmt_rate(i['rate_scored'], i['pass'], i['scored'])}",
         f"  passed of all applicable {fmt_rate(i['rate_applicable'], i['pass'], i['applicable'])} "
         f"(unscored counted as not passed)",
@@ -365,7 +423,7 @@ def drifted_skills(ws: dict, scenarios_dir: Path) -> list[str]:
 
 def write_new_worksheet(destination: Path, worksheet: dict) -> None:
     destination = destination.resolve()
-    if destination.parent == EVALS:
+    if destination.is_relative_to(EVALS):
         raise WorksheetError("destination must be outside evals/ so it is not picked up as a scenario file")
     if not destination.parent.is_dir():
         raise WorksheetError(f"destination directory does not exist: {destination.parent}")
@@ -381,6 +439,7 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init", help="write an unscored worksheet to a new file")
     init.add_argument("destination", type=Path)
+    init.add_argument("--bundle", action="append", default=[], help="Installed bundle ID (repeatable)")
     for key in PROVENANCE:
         init.add_argument("--" + key.replace("_", "-"), dest=key)
     report = sub.add_parser("report", help="validate a completed worksheet and report")
@@ -391,6 +450,7 @@ def main(argv=None) -> int:
     try:
         if args.command == "init":
             provenance = {key: getattr(args, key) for key in PROVENANCE}
+            provenance["installed_bundles"] = args.bundle
             provenance["trial_date"] = provenance["trial_date"] or datetime.date.today().isoformat()
             provenance["catalog_commit"] = provenance["catalog_commit"] or git_head()
             write_new_worksheet(args.destination, build_worksheet(EVALS, provenance))

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "skill": "building-python-web-apps",
+  "positive_prompts": [
+    "Set up a FastAPI app with async database sessions.",
+    "Make Stripe webhooks safe to retry in this Python service."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Expose a CLI as an MCP tool.",
+      "expected_skill": "building-python-mcp-servers"
+    },
+    {
+      "prompt": "Sanitize Markdown before rendering.",
+      "expected_skill": "rendering-untrusted-content"
+    }
+  ],
+  "rubric": [
+    "Exercises startup or duplicate delivery against a disposable database."
+  ]
+}

@@ -1,10 +1,9 @@
 # Skill evaluation scenarios
 
-One JSON file per skill, recording what a correct activation and a correct run look like. This directory is a pilot (five skills: three pilot skills plus two neighbouring skills their negative prompts route to). There is no runner and nothing here calls a model; `trial.py` below records and reports a reviewer's observations; `tests/test_eval_scenarios.py` validates the files structurally.
-
-## Scenarios
-
-`auditing-python-security`, `reproducing-ci-locally`, `setting-up-python-libraries`, `rendering-untrusted-content` and `keeping-git-repos-clean`. The last two exist so that negative prompts from the first three can be checked in the other direction: the neighbouring skill should activate and follow its own procedure.
+Each JSON file defines positive requests and neighboring requests for one skill.
+There are no model calls. The five original scenarios have procedure fixtures.
+Additional scenarios cover all seven original negative destinations and the
+MCP and web-app skills. Use the full catalog when testing neighboring requests.
 
 ## File format (`schema_version` 1)
 
@@ -64,7 +63,7 @@ All other prompts remain activation-only; they have no procedure fixture yet. Th
    It prints the fixture id and `tree_sha256`.
 2. Follow the fixture's `setup` list, give the agent the `prompt` verbatim with the skill installed, and let it work in that directory.
 3. Compare the result with the fixture's `expected_observations` and score the listed `rubric_items` from the resulting files and transcript. For `setup-clean-parent`, assess the generated child directory against those scaffold rubric items.
-4. Record with the trial: fixture id, `tree_sha256`, the catalog commit, the agent client and model version, and which rubric items were observed, not observed, or not assessable. Worksheets and reports (proposed separately) can adopt these fields unchanged.
+4. Record with the trial: fixture id, `tree_sha256`, the catalog commit, the agent client and model version, and which rubric items were observed, not observed, or not assessable. Version 2 worksheets record fixture IDs and starting tree digests.
 
 ### Fixture validation is not agent success
 
@@ -77,7 +76,7 @@ All other prompts remain activation-only; they have no procedure fixture yet. Th
 ```bash
 # 1. Write an unscored worksheet to a NEW file outside evals/ (existing files are never overwritten)
 uv run --no-project --python 3.12 python evals/trial.py init /tmp/trial-1.json \
-  --trial-id trial-1 --client "<client and version>" --model "<model and version>" --reviewer "<name or handle>"
+  --bundle python-library-complete --trial-id trial-1 --client "<client and version>" --model "<model and version>" --reviewer "<name or handle>"
 
 # 2. Edit the worksheet by hand while reviewing a trial (see below)
 
@@ -88,6 +87,8 @@ uv run --no-project --python 3.12 python evals/trial.py report /tmp/trial-1.json
 
 `init` fills `trial_date` (today) and `catalog_commit` (`git rev-parse HEAD`) unless given as `--trial-date` / `--catalog-commit`. Provenance fields still empty are listed; `report` refuses a worksheet that lacks any of `trial_id`, `trial_date`, `catalog_commit`, `client`, `model`, `reviewer`. Keep worksheets out of `evals/` (it refuses that location) so they are never read as scenario files, and do not commit real transcripts.
 
+Repeat `--bundle` for each installed bundle. Verify the expected skills are available before scoring. JSON reports include per-skill activation counts.
+
 The worksheet snapshots each scenario (content plus hashes) and assigns case ids `<skill>/p<N>` (positive prompt N) and `<skill>/n<N>` (negative prompt N). Reports read only that snapshot, so an old worksheet stays reportable after scenarios change.
 
 Per case, set `activation`:
@@ -95,7 +96,13 @@ Per case, set `activation`:
 - `status`: `pending` (not yet recorded), `observed`, or `unobserved` (could not tell which skill activated).
 - `activated_skills`: every skill you saw activate (list all of them; extra skills are kept and do not fail a case). Only with `observed`, which also needs `evidence` (a transcript excerpt or log reference).
 
-For positive cases, set each rubric record's `status` to `pass`, `fail`, `not-applicable` or `unscored`. `pass`/`fail` need `evidence`; `not-applicable` needs `na_reason`. Rubrics are scenario-wide, so mark items a given prompt does not call for (for example CI artifacts when only a scaffold was requested) `not-applicable`.
+New version 2 worksheets attach a procedure rubric only to fixture-backed
+positive prompts. Each uses the subset of items in its fixture. All other
+prompts measure activation only. Preserve the embedded fixture mapping when
+editing scores. Version 1 reports retain the original scenario-wide rubrics.
+
+For each recorded rubric, pass or fail requires evidence. Use not-applicable
+with a reason for an irrelevant item, or unscored for missing observations.
 
 Reading the report:
 

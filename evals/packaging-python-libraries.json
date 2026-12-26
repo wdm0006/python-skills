@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "skill": "packaging-python-libraries",
+  "positive_prompts": [
+    "Verify the wheel contains typed package data.",
+    "Diagnose why my sdist fails to build."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Bump the version and cut a release.",
+      "expected_skill": "managing-python-releases"
+    },
+    {
+      "prompt": "Start a clean Python project with CI.",
+      "expected_skill": "setting-up-python-libraries"
+    }
+  ],
+  "rubric": [
+    "Builds and inspects both distributions and imports the wheel outside the checkout."
+  ]
+}

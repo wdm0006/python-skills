@@ -91,7 +91,7 @@ def prompt_errors(manifest: dict, evals_dir: Path = EVALS) -> list[str]:
 def materialize(fixture_id: str, destination: Path, root: Path = FIXTURES) -> dict:
     """Validate everything first, then create destination and copy files."""
     manifest = load_manifest(fixture_id, root)
-    errors = input_errors(manifest, root)
+    errors = input_errors(manifest, root) + prompt_errors(manifest)
     if errors:
         raise FixtureError("fixture inputs invalid: " + "; ".join(errors))
     destination = Path(destination)

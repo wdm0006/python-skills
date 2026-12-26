@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "skill": "reviewing-python-libraries",
+  "positive_prompts": [
+    "Review this library across packaging, security and tests.",
+    "Assess release readiness across the whole package."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Run dependency and code security scans.",
+      "expected_skill": "auditing-python-security"
+    },
+    {
+      "prompt": "Add a fixture for this test.",
+      "expected_skill": "testing-python-libraries"
+    }
+  ],
+  "rubric": [
+    "Provides prioritized findings with file evidence and verification limits."
+  ]
+}
