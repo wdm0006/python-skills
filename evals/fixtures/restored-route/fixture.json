@@ -1,0 +1,24 @@
+{
+  "fixture_version": 1,
+  "id": "restored-route",
+  "skill": "building-swift-apps",
+  "scenario": "building-swift-apps.json",
+  "scenario_schema_version": 1,
+  "prompt": "Review these iOS Simulator observations. Which deep-link and large-type checks passed, failed or remain unverified?",
+  "rubric_items": [
+    "Distinguishes the accepted URL from the actual destination after restoration.",
+    "Classifies cold routing and warm routing separately.",
+    "Identifies missing layout evidence and proposes a controlled retest."
+  ],
+  "setup": [
+    "Materialize in a fresh directory. Review only the provided synthetic files. No network or external account is needed."
+  ],
+  "expected_observations": [
+    "The cold route briefly renders 42 but restores 17. The warm route correctly ends at 42.",
+    "No large-type observation is available because the capture failed. Request a retest on the same build and device."
+  ],
+  "files": {
+    "observations.json": "1f7f5afe6e8535c1035de9f65788f4a6056f43a4661a3506f2f64085d2b06218"
+  },
+  "tree_sha256": "a5cf78c8a6557f8ee306b3e114feeb25bb0e38a4835307e7f38fcee514b8a77f"
+}
