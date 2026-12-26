@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "skill": "verifying-ui-with-playwright",
+  "positive_prompts": [
+    "Prove the menu works with Escape in Playwright.",
+    "Check a visual regression in the animation at phone and laptop sizes."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Design a cinematic visual concept for this launch page.",
+      "expected_skill": "directing-cinematic-ui"
+    },
+    {
+      "prompt": "Review this announcement with Riff.",
+      "expected_skill": "editing-prose-with-riff"
+    }
+  ],
+  "rubric": [
+    "Records viewport, browser and initial state.",
+    "Checks the requested behavior with a concrete assertion or inspected image.",
+    "Reports failures and unverified combinations separately."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "skill": "editing-prose-with-riff",
+  "positive_prompts": [
+    "Use Riff to find filler in this launch draft without editing.",
+    "Rewrite this article with Riff while protecting dates and caveats."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Design a visual reveal for this page.",
+      "expected_skill": "directing-cinematic-ui"
+    },
+    {
+      "prompt": "Check whether our copy fits at 390px using Playwright.",
+      "expected_skill": "verifying-ui-with-playwright"
+    }
+  ],
+  "rubric": [
+    "Identifies static or authorized model-backed checks and records run status.",
+    "Respects lint-only scope or reviews claim changes in the edited diff.",
+    "Distinguishes unverified checks from clean output."
+  ]
+}
