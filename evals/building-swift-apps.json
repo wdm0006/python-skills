@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "skill": "building-swift-apps",
+  "positive_prompts": [
+    "Diagnose a Swift app target that fails to compile despite passing SwiftPM tests.",
+    "Review these iOS Simulator observations. Which deep-link and large-type checks passed, failed or remain unverified?"
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Upload a signed archive to TestFlight.",
+      "expected_skill": "shipping-swift-apps"
+    },
+    {
+      "prompt": "Check a browser layout using keyboard accessibility tests.",
+      "expected_skill": "building-accessible-interfaces"
+    }
+  ],
+  "rubric": [
+    "Distinguishes the accepted URL from the actual destination after restoration.",
+    "Classifies cold routing and warm routing separately.",
+    "Identifies missing layout evidence and proposes a controlled retest."
+  ]
+}

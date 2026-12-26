@@ -1,0 +1,26 @@
+{
+  "build": "demo-5",
+  "device": "test-phone",
+  "contract": "Open order 42 and keep it visible after restoration. Its Edit button must work at standard and accessibility sizes.",
+  "checks": [
+    {
+      "start": "stopped, order 17 persisted",
+      "url": "example-orders://order/42",
+      "dispatch_exit": 0,
+      "initial": "Order 42",
+      "after_restoration": "Order 17"
+    },
+    {
+      "start": "running, order 17 visible",
+      "url": "example-orders://order/42",
+      "dispatch_exit": 0,
+      "settled": "Order 42",
+      "standard_edit": "opens order 42 editor"
+    },
+    {
+      "content_size": "accessibility-extra-large",
+      "capture": "failed",
+      "edit": null
+    }
+  ]
+}

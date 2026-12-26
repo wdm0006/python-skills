@@ -1,6 +1,6 @@
 ---
 name: building-swift-apps
-description: Builds, tests, and ships native Swift/SwiftUI apps for Apple platforms (macOS/iOS) reliably in CI and locally — unsigned CI builds, the hand-maintained pbxproj, SwiftPM-module vs app-target test boundaries, SourceKit false positives, gitignored base xcconfig, Keychain vs UserDefaults for secrets (OAuth state/PKCE), CloudKit/SwiftData constraints, and deterministic date/RNG handling. Use when wiring CI for an Xcode project, debugging "requires a provisioning profile" / "no testable scheme" / "cannot find type in scope", adding a Swift file to a target, wiring OAuth sign-in, or reviewing a Swift app.
+description: Builds, tests, and ships native Swift/SwiftUI apps for Apple platforms (macOS/iOS) reliably in CI and locally — unsigned CI builds, the hand-maintained pbxproj, SwiftPM-module vs app-target test boundaries, SourceKit false positives, gitignored base xcconfig, Keychain vs UserDefaults for secrets (OAuth state/PKCE), CloudKit/SwiftData constraints, and deterministic date/RNG handling. Use when checking Simulator cold launches, deep links or Dynamic Type, wiring CI for an Xcode project, debugging "requires a provisioning profile" / "no testable scheme" / "cannot find type in scope", adding a Swift file to a target, wiring OAuth sign-in, or reviewing a Swift app.
 ---
 
 # Building Swift/Xcode Apps
@@ -80,6 +80,12 @@ test target needs: the XCTest target itself, `TEST_HOST` pointing at the app,
 and a **shared** scheme (checked into `xcshareddata`, or CI can't see it).
 Confirm the gate actually runs by asserting the test count in the log, not just
 exit 0.
+
+## Verify the running app
+
+Use the [Simulator verification guide](SIMULATOR.md) to check the exact
+installed build, cold and warm deep links, persisted state and large type.
+Separate an accepted launch request from the destination a user sees.
 
 ## SourceKit false positives — trust the build, not the squiggles
 
