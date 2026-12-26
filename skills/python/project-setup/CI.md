@@ -9,6 +9,8 @@
 
 ## GitHub Actions CI
 
+Run `uv sync --extra dev` and commit uv.lock first. Use the same locked tools in the local hooks.
+
 ```yaml
 # .github/workflows/ci.yml
 name: CI
@@ -24,19 +26,19 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v6
 
       - name: Set up Python ${{ matrix.python-version }}
         run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --extra dev --python ${{ matrix.python-version }}
+        run: uv sync --locked --extra dev --python ${{ matrix.python-version }}
 
       - name: Lint
         run: |
@@ -44,7 +46,7 @@ jobs:
           uv run ruff format --check src tests   # formatting is a separate gate from ruff check
 
       - name: Type check
-        run: uv run mypy src
+        run: uv run mypy src tests
 
       - name: Test
         run: uv run pytest --cov=src --cov-report=term-missing
@@ -127,27 +129,20 @@ bump, not scattered across unrelated feature PRs.
 ```yaml
 # .pre-commit-config.yaml
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.5.0
+  - repo: local
     hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-yaml
-      - id: check-added-large-files
-      - id: check-merge-conflict
-
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.1.9
-    hooks:
-      - id: ruff
-        args: [--fix]
-      - id: ruff-format
-
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.8.0
-    hooks:
-      - id: mypy
-        additional_dependencies: []
+      - id: lint
+        name: Check lint and formatting
+        language: system
+        entry: make lint
+        pass_filenames: false
+        always_run: true
+      - id: types
+        name: Check annotations
+        language: system
+        entry: make typecheck
+        pass_filenames: false
+        always_run: true
 ```
 
 ## Release Workflow
@@ -165,6 +160,9 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+.env
+.env.*
+!.env.example
 .venv/
 .pytest_cache/
 .coverage

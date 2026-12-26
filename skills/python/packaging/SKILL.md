@@ -9,7 +9,7 @@ description: Packages and distributes Python libraries using modern pyproject.to
 
 ```toml
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -18,7 +18,7 @@ version = "1.0.0"
 description = "Short description"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
 dependencies = []
 
 [project.optional-dependencies]
@@ -66,7 +66,7 @@ don't maintain a second copy here.
 dependencies = ["requests>=2.28", "click>=8.0"]
 
 # DON'T: Exact pins (locks users)
-dependencies = ["requests==2.28.1"]
+# dependencies = ["requests==2.28.1"]
 
 # DO: Optional for features
 [project.optional-dependencies]
