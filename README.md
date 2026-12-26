@@ -2,8 +2,6 @@
 
 A growing, multi-language set of opinionated, checklist-driven Claude Code skills for professional software development. It began as a Python library-development toolkit (based on the guide at [mcginniscommawill.com](https://mcginniscommawill.com/guides/python-library-development/)) and now also covers Go, Swift/Apple apps, Rust, Scala, and browser extensions. Install only the languages and bundles that make sense for you.
 
-> **Heads up — repo rename planned.** The GitHub repository is still named `wdm0006/python-skills` for now and may be renamed to reflect its polyglot scope. The marketplace-add command below uses that repo path and will change when the repo is renamed; the install slug is `@dev-skills`.
-
 ## Installation
 
 ### Step 1: Add the Marketplace
@@ -18,7 +16,10 @@ First, add this repository as a plugin marketplace in Claude Code:
 
 #### Choose a starting bundle
 
-Pick the row closest to your task, then run that bundle's command from the install examples below (listed under "Install a per-language bundle" and "Or install a narrower Python bundle"). Bundles overlap and shared procedures may already be included in more than one; the manifest `.claude-plugin/marketplace.json` is the authority on exact membership.
+For most Python libraries, start with **python-library-foundations**. Choose
+**python-library-complete** only if you want all Python and common skills,
+including UI, branch policy and release tooling. Bundles overlap. Check
+[the membership list](#plugin-bundles) before installing more than one.
 
 | Task | Starting bundle | What it contains | Try this request after installing |
 |---|---|---|---|
@@ -29,138 +30,56 @@ Pick the row closest to your task, then run that bundle's command from the insta
 | Build an Apple app | `swift-apps` | Swift/Xcode build and CI guidance, TestFlight/App Store release guidance, plus git hygiene, Actions and UI design. | "Set up unsigned CI builds for my Xcode project." |
 | Build a browser extension | `browser-extensions` | Manifest V3 guidance, plus configuration, build artifacts, rendering, git hygiene, Actions and UI guidance. | "Review my service worker's message handling and chrome.storage usage." |
 
-[Jump to the install examples](#step-2-install-the-bundles-you-need) for the commands.
+#### Install commands
 
-Install a per-language bundle:
-
+<!-- install -->
 ```
-# Python — complete library toolkit (setup, quality, testing, packaging, docs, and more)
-/plugin install python-library-complete@dev-skills
-
-# Go — project setup & a CI gate that actually gates
-/plugin install go-projects@dev-skills
-
-# Swift / Apple platforms — Xcode build & CI, signing, Keychain, CloudKit/SwiftData, TestFlight releases
-/plugin install swift-apps@dev-skills
-
-# Swift releases — TestFlight and App Store delivery
-/plugin install shipping-swift-apps@dev-skills
-
-# Rust — Cargo layout, fmt/clippy/test gate, MSRV, crates.io publishing
-/plugin install rust-crates@dev-skills
-
-# Scala — sbt build, scalafmt/scalafix gates, cross-building, Maven Central
-/plugin install scala-projects@dev-skills
-
-# Browser extensions — Manifest V3 service workers, chrome.storage safety, Jest chrome mocks
-/plugin install browser-extensions@dev-skills
-```
-
-Or install a narrower Python bundle:
-
-```
-# Core skills for starting Python projects
 /plugin install python-library-foundations@dev-skills
-
-# Packaging and releasing Python libraries
-/plugin install python-library-distribution@dev-skills
-
-# Quality-focused Python skills (security, performance, API design, git hygiene)
-/plugin install python-library-quality@dev-skills
-
-# Opinionated architecture for Python web apps
-/plugin install python-web-app@dev-skills
-
-# Python MCP servers for LLM clients (FastMCP)
-/plugin install python-mcp-servers@dev-skills
-
-# LLM-backed Python features
-/plugin install python-llm-features@dev-skills
-```
-
-Or install a language-agnostic bundle:
-
-```
-# Resumable batch and synchronization jobs
-/plugin install resumable-sync-jobs@dev-skills
-
-# Verify third-party libraries, APIs, build backends, and scraped documents
-/plugin install verifying-external-behavior@dev-skills
-
-# Build and verify release artifacts
-/plugin install shipping-build-artifacts@dev-skills
-
-# Reproduce CI failures locally
-/plugin install reproducing-ci-locally@dev-skills
-
-# Give a CI job exactly the credentials it needs
-/plugin install permissioning-ci-workflows@dev-skills
-
-# Keep user-facing facts consistent across product surfaces
-/plugin install shipping-across-surfaces@dev-skills
-
-# Compute and report statistics, scores, and flags honestly
-/plugin install reporting-derived-metrics@dev-skills
-
-# Audit and enforce GitHub branch protection across repos with Rampart
-/plugin install enforcing-branch-protection@dev-skills
-
-# Normalize a document before anything measures it
-/plugin install normalizing-text-for-measurement@dev-skills
-
-# Load, merge, and validate layered application configuration
-/plugin install wiring-application-config@dev-skills
-
-# Resolve conflicts across branches open against one repo at once
-/plugin install merging-concurrent-branches@dev-skills
-
-# Keep expensive resources off cheap code paths
-/plugin install deferring-heavy-dependencies@dev-skills
-
-# Guard deletes, history rewrites, and caller-supplied file paths
-/plugin install guarding-destructive-operations@dev-skills
-
-# Check a score-threshold-flag pipeline separates before trusting or tuning it
+/plugin install browser-extensions@dev-skills
 /plugin install calibrating-thresholds-and-baselines@dev-skills
-
-# Establish a finding before you publish it, and correct it after
-/plugin install writing-defect-reports@dev-skills
-
-# Make products look and feel finished — tokens, accessibility, interaction states, marketing pages
+/plugin install deferring-heavy-dependencies@dev-skills
+/plugin install enforcing-branch-protection@dev-skills
+/plugin install go-projects@dev-skills
+/plugin install guarding-destructive-operations@dev-skills
+/plugin install merging-concurrent-branches@dev-skills
+/plugin install normalizing-text-for-measurement@dev-skills
+/plugin install permissioning-ci-workflows@dev-skills
+/plugin install python-library-complete@dev-skills
+/plugin install python-library-distribution@dev-skills
+/plugin install python-library-quality@dev-skills
+/plugin install python-llm-features@dev-skills
+/plugin install python-mcp-servers@dev-skills
+/plugin install python-web-app@dev-skills
+/plugin install reporting-derived-metrics@dev-skills
+/plugin install reproducing-ci-locally@dev-skills
+/plugin install resumable-sync-jobs@dev-skills
+/plugin install rust-crates@dev-skills
+/plugin install scala-projects@dev-skills
+/plugin install shipping-across-surfaces@dev-skills
+/plugin install shipping-build-artifacts@dev-skills
+/plugin install shipping-swift-apps@dev-skills
+/plugin install swift-apps@dev-skills
 /plugin install ui-design@dev-skills
+/plugin install verifying-external-behavior@dev-skills
+/plugin install wiring-application-config@dev-skills
+/plugin install writing-defect-reports@dev-skills
 ```
+<!-- /install -->
 
-### Alternative: Local Installation
+### Verify installation
 
-For project-specific installation, clone this repository and copy the skills you need:
+Run `/plugin list` in Claude Code. From your shell inspect the installed skills with
+`claude plugin details python-library-foundations@dev-skills`. Try the matching
+request above and check which skill Claude actually uses.
 
-```bash
-# Clone the repository
-git clone https://github.com/wdm0006/python-skills.git
+For local development, run `claude plugin marketplace add /absolute/path/to/python-skills`
+and install a bundle from that marketplace. Keep the directory tree intact.
+Flattening language directories overwrites skills with shared folder names
+and breaks relative links. Bundle IDs and skill names can differ.
 
-# Copy skills to your project's .claude/skills/ directory
-mkdir -p .claude/skills
-cp -r python-skills/skills/python/* .claude/skills/       # or skills/go/*, skills/swift/*, etc.
-cp -r python-skills/skills/common/* .claude/skills/       # git hygiene applies to every language
-```
-
-Or for global installation (available in all projects):
-
-```bash
-# Copy to your personal Claude skills directory
-mkdir -p ~/.claude/skills
-cp -r python-skills/skills/*/* ~/.claude/skills/
-```
-
-### Verifying Installation
-
-After installation, you can verify the skills are loaded by running:
-
-```
-/plugin list
-```
-
-> **Note:** Skills require Claude Code Pro, Max, Team, or Enterprise. Free tier users do not have access to Skills.
+Helper commands shown as `python scripts/...` use paths relative to the
+installed skill directory. Invoke the script by absolute path from your target
+project (or its parent for scaffolding). Use Python 3.11 or newer.
 
 ## Available Skills
 
@@ -244,49 +163,41 @@ After installation, you can verify the skills are loaded by running:
 
 ## Plugin Bundles
 
-### Per-language
-
-- **python-library-complete** — all Python skills, plus the web-app architecture and MCP-server skills and git hygiene, for comprehensive Python development.
+<!-- bundles -->
+- **python-library-foundations** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries`.
+- **browser-extensions** — `building-browser-extensions` + `wiring-application-config` + `shipping-build-artifacts` + `rendering-untrusted-content` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages`.
+- **calibrating-thresholds-and-baselines** — `calibrating-thresholds-and-baselines` + `reporting-derived-metrics`.
+- **deferring-heavy-dependencies** — `deferring-heavy-dependencies`.
+- **enforcing-branch-protection** — `enforcing-branch-protection`.
 - **go-projects** — `building-go-projects` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
-- **swift-apps** — `building-swift-apps` + `shipping-swift-apps` + `designing-interfaces` + `building-accessible-interfaces` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
-- **shipping-swift-apps** — TestFlight/App Store releases on their own (App Store Connect API key auth, fastlane metadata lanes, headless archive and upload, build-number and version-train rules) for when the build side is already sorted.
+- **guarding-destructive-operations** — `guarding-destructive-operations`.
+- **merging-concurrent-branches** — `concurrent-branches` + `shipping-build-artifacts` + `reproducing-ci-locally` + `keeping-git-repos-clean`.
+- **normalizing-text-for-measurement** — `normalizing-text-for-measurement`.
+- **permissioning-ci-workflows** — `permissioning-ci-workflows`.
+- **python-library-complete** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries` + `auditing-python-security` + `designing-python-apis` + `documenting-python-libraries` + `packaging-python-libraries` + `managing-python-releases` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `building-python-clis` + `building-python-communities` + `reviewing-python-libraries` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `permissioning-ci-workflows` + `building-python-web-apps` + `building-python-mcp-servers` + `building-llm-backed-features` + `rendering-untrusted-content` + `running-resumable-sync-jobs` + `shipping-build-artifacts` + `reproducing-ci-locally` + `shipping-across-surfaces` + `reporting-derived-metrics` + `normalizing-text-for-measurement` + `verifying-external-behavior` + `wiring-application-config` + `concurrent-branches` + `guarding-destructive-operations` + `writing-defect-reports` + `calibrating-thresholds-and-baselines` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages` + `enforcing-branch-protection`.
+- **python-library-distribution** — `packaging-python-libraries` + `managing-python-releases` + `building-python-clis` + `shipping-build-artifacts`.
+- **python-library-quality** — `auditing-python-security` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `designing-python-apis` + `rendering-untrusted-content` + `verifying-external-behavior` + `guarding-destructive-operations` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
+- **python-llm-features** — `building-llm-backed-features` + `reporting-derived-metrics`.
+- **python-mcp-servers** — `building-python-mcp-servers` + `shipping-across-surfaces` + `wiring-application-config`.
+- **python-web-app** — `building-python-web-apps` + `rendering-untrusted-content` + `wiring-application-config` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages`.
+- **reporting-derived-metrics** — `reporting-derived-metrics`.
+- **reproducing-ci-locally** — `reproducing-ci-locally`.
+- **resumable-sync-jobs** — `running-resumable-sync-jobs`.
 - **rust-crates** — `building-rust-crates` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
 - **scala-projects** — `building-scala-projects` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
-- **browser-extensions** — `building-browser-extensions` + `wiring-application-config` + `shipping-build-artifacts` + `rendering-untrusted-content` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
-
-### Narrower Python bundles
-
-- **python-library-foundations** — project setup, code quality, testing strategy.
-- **python-library-distribution** — packaging, release management, CLI development, build-artifact shipping.
-- **python-library-quality** — security audit, performance, heavy-dependency deferral, API design, untrusted-content rendering, external-behavior verification, git hygiene.
-- **python-web-app** — web-app architecture (FastAPI, async SQLAlchemy, Stripe, Docker/Terraform deployment) + untrusted-content rendering + application-config wiring + the four UI design skills.
-- **python-mcp-servers** — MCP servers (FastMCP tool design, error contracts, event-loop-safe blocking work, packaging, testing, prompt-injection awareness) + application-config wiring.
-- **python-llm-features** — LLM-backed features (prompt surfaces, structured outputs, context budgeting, model config wiring, accuracy evaluation).
-
-### Language-agnostic
-
-- **resumable-sync-jobs** — batch/sync jobs, cron tasks, importers, and paginated fetchers (partial-failure exit codes, resumable checkpoints, bounded retries, quota compensation).
-- **verifying-external-behavior** — integrating a dependency, endpoint, or build backend (probe the exact call, inspect outbound parameters, validate fakes against the real service, skip the dry-run shortcut).
-- **shipping-build-artifacts** — build/package scripts, `dist/` copy steps, committed compiled assets, and release workflows that upload a zip or installer (fail on missing inputs, bound size both ways, rebuild-and-diff committed bundles, verify the artifact before publishing).
-- **reproducing-ci-locally** — running the CI gate on your machine so it agrees with the runner (workflow-derived commands and markers, short-circuiting gate steps, pinned linter versions, the runner's interpreter and extras, confirming green).
-- **permissioning-ci-workflows** — workflow steps that comment on a PR, push a commit, upload a report, or call another repository's API (declare `permissions:` explicitly, read the missing scope out of the 403 header, know which gates do nothing on a fork PR, never run head-ref content under `pull_request_target`, prefer checks that need no credential).
-- **reporting-derived-metrics** — scoring and analysis pipelines, z-score/outlier checks, quality and anomaly flags, and metrics rollups (unmeasurable is not zero, gate the threshold on whether the value was measured, never narrate a finding from absent data).
-- **enforcing-branch-protection** — auditing and enforcing GitHub branch protection across repos with Rampart (policy as code in `rampart.yaml`, effective-protection audits, dry-run-first apply with post-write verification, scheduled fail-closed CI audits with baselines and scoped `--fail-on` rules).
-- **normalizing-text-for-measurement** — markdown/HTML strippers, plain-text extractors, section splitters, and any reading-time, word-count, readability, dedup-key or token-budget function that consumes them (give every block close token a separator, audit character-based metrics for leftover syntax and word-based ones for fused boundaries, route every consumer through the normalizer, check the parser's active rule set, key sections by something structurally unique, assert markdown equals its plain equivalent).
-- **shipping-across-surfaces** — landing a user-facing change everywhere the same fact is stated (surface inventory, typed-response/untyped-consumer contract tests, generated instead of restated surfaces, drift tests against the live registry, cross-repo format contracts and direction of ownership, overloaded product terms).
-- **wiring-application-config** — config loaders, merge helpers, schemas, and stored settings objects (check both ends of every key, validate at the load boundary, drop unknown keys with a warning naming the dotted path, never alias the defaults you merged from, never persist a partial settings object).
-- **merging-concurrent-branches** — rebasing or merging a branch into a repo taking parallel contributions (hotspot inventory, union vs. recompute vs. rebuild as three different correct resolutions, deterministic serialization, append-only identifiers, and the real gate re-run on the merged tree).
-- **deferring-heavy-dependencies** — a cheap operation that costs hundreds of milliseconds, or adding an expensive resource to a shared constructor or factory (lazy fields, factories split by need, cold-process per-call timing, one-time import vs repeated load, and asserting the loader is never called on a model-free path).
-- **guarding-destructive-operations** — `--rebuild`/`--reset`/`--purge` commands, bulk deletes, history rewrites, and any code that turns an argument into a file path (refuse instead of warn, guard before the first mutation, structural not string-prefix classification, validate the name *and* contain the resolved path, mutate each half separately in tests).
-- **calibrating-thresholds-and-baselines** — anomaly detectors, quality/risk scores, abuse heuristics, and any pipeline that z-scores features against stored baseline constants (ask whether the baseline was measured or typed, match the feature's units and population to the constant's, compute per-class fire rates before tuning anything, count each feature family once in an additive score, sweep both comparison directions, and say when a display-only fix cannot move the confusion matrix).
-- **writing-defect-reports** — filing an issue, writing a PR or review body that asserts a defect, or triaging someone else's report (reproduce at the layer the title names, confirm the code is reachable before calling it broken, search the project's records before filing a caveat, re-measure every quoted number with its version and protocol, inject failure at the narrowest point, never file a red check as an aside, withdraw wrong claims where you published them).
-- **ui-design** — any screen, component, form, landing or pricing page, or a UI that looks dated (tokens and scales before restyling, a modernization playbook, measured contrast and keyboard access, designed empty/loading/error states, honest marketing pages, before/after screenshots on every change).
-
-Every language bundle includes **keeping-git-repos-clean** — committed-secret and dev-artifact hygiene applies regardless of language.
+- **shipping-across-surfaces** — `shipping-across-surfaces`.
+- **shipping-build-artifacts** — `shipping-build-artifacts`.
+- **shipping-swift-apps** — `shipping-swift-apps`.
+- **swift-apps** — `building-swift-apps` + `shipping-swift-apps` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `designing-interfaces` + `building-accessible-interfaces`.
+- **ui-design** — `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages`.
+- **verifying-external-behavior** — `verifying-external-behavior`.
+- **wiring-application-config** — `wiring-application-config`.
+- **writing-defect-reports** — `writing-defect-reports`.
+<!-- /bundles -->
 
 ## Usage
 
-Once installed, Claude will automatically use these skills when you ask about:
+Try asking Claude about these tasks and check the selected skills.
 
 - Setting up a new project (Python, Go, Rust, Scala) or a Swift/Xcode app
 - Wiring a CI pipeline whose gate actually gates
@@ -298,7 +209,7 @@ Once installed, Claude will automatically use these skills when you ask about:
 
 ## Contributing
 
-Contributions are welcome! Please open an issue or PR on [GitHub](https://github.com/wdm0006/python-skills).
+See the [contributor guide](CONTRIBUTING.md) and [evaluation instructions](evals/README.md). Please open an issue or PR on [GitHub](https://github.com/wdm0006/python-skills).
 
 ## License
 
