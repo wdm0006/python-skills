@@ -11,8 +11,8 @@ This is the canonical PyPI release pipeline for the skill set. Other skills
 
 ## Version bump script
 
-`scripts/bump_version.py` updates the version in `pyproject.toml`, the package
-`__init__.py`, and (optionally) inserts a dated heading into `CHANGELOG.md`.
+`scripts/bump_version.py` updates the version in `pyproject.toml`, a literal __version__ in the matching src-layout package
+`__init__.py` (review custom package names separately), and (optionally) inserts a dated heading into `CHANGELOG.md`.
 
 ```bash
 uv run python scripts/bump_version.py patch              # 1.2.3 -> 1.2.4
@@ -26,10 +26,9 @@ is passed, so a fat-fingered release can't quietly ship backwards.
 
 ## The canonical publish workflow (trusted publishing)
 
-One tag-triggered workflow builds the distribution with `uv`, creates a GitHub
-release, and publishes to PyPI via [trusted publishing](https://docs.pypi.org/trusted-publishers/)
-— no API token stored in the repo. Configure the PyPI project's trusted publisher
-to point at this workflow first.
+Use a protected release environment and configure the [PyPI trusted publisher](https://docs.pypi.org/trusted-publishers/) for this workflow and environment.
+Only stable three-component tags may publish. The build has read access.
+The publish job receives the checked distributions and never checks out source.
 
 ```yaml
 # .github/workflows/release.yml
@@ -37,32 +36,75 @@ name: Release
 on:
   push:
     tags: ['v*']
-
+permissions:
+  contents: read
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
-    environment: release          # gate with required reviewers if desired
-    permissions:
-      contents: write             # create the GitHub release
-      id-token: write             # OIDC token for trusted publishing
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv build             # writes sdist + wheel to dist/
+      - uses: astral-sh/setup-uv@v6
+      - run: uv build --out-dir "$RUNNER_TEMP/packages"
+      - name: Match both artifacts to the stable tag
+        run: |
+          cd "$RUNNER_TEMP/packages"
+          uvx twine check --strict ./*
+          python - <<'PY'
+          import email, os, pathlib, re, tarfile, zipfile
+          tag = os.environ["GITHUB_REF_NAME"]
+          if not re.fullmatch(r"v[0-9]+[.][0-9]+[.][0-9]+", tag):
+              raise SystemExit("Only stable releases may publish")
+          root = pathlib.Path(".")
+          wheel, = root.glob("*.whl")
+          source, = root.glob("*.tar.gz")
+          with zipfile.ZipFile(wheel) as z, tarfile.open(source) as t:
+              meta, = [n for n in z.namelist() if n.endswith(".dist-info/METADATA")]
+              info, = [n for n in t.getnames() if n.count("/") == 1 and n.endswith("/PKG-INFO")]
+              for raw in (z.read(meta), t.extractfile(info).read()):
+                  if email.message_from_bytes(raw)["Version"] != tag[1:]:
+                      raise SystemExit("Tag and distribution version differ")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packages/
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
           generate_release_notes: true
-      - uses: pypa/gh-action-pypi-publish@release/v1
 ```
 
-`pypa/gh-action-pypi-publish@release/v1` is a rolling tag the PyPA maintains — pin
-the other actions to a major version and let this one float.
+This recipe assumes one pure Python wheel and one source distribution.
+Add a clean wheel import using the actual module before uploading artifacts.
+If GitHub release creation fails after PyPI succeeds, rerun only the failed job.
 
 ## TestPyPI dry run
 
-Validate the exact artifacts against TestPyPI before a real release by pushing a
-pre-release tag (e.g. `v1.3.0rc1`) to a variant of the job, or run it locally:
+Use a clean local build directory and the separate TestPyPI credentials.
+This is a real upload to the test index. Do not push a rehearsal tag.
 
 ```bash
 uv build
@@ -75,9 +117,9 @@ uvx twine upload --repository testpypi dist/*            # needs a TestPyPI toke
 ```
 - [ ] All tests green on main
 - [ ] uv run python scripts/bump_version.py <part> --changelog
-- [ ] Review the CHANGELOG heading and move Unreleased entries under it
-- [ ] git commit -am "Release vX.Y.Z"
-- [ ] git tag -a vX.Y.Z -m "Release vX.Y.Z" && git push origin main --tags
-- [ ] Workflow builds, creates the GitHub release, and publishes to PyPI
-- [ ] Verify: uv run --with <package>==X.Y.Z python -c "import <package>"
+- [ ] Review the changelog including comparison links and stage only intended changes
+- [ ] git diff --cached && git commit -m "Release vX.Y.Z"
+- [ ] git tag -a vX.Y.Z -m "Release vX.Y.Z" && git push origin refs/tags/vX.Y.Z
+- [ ] Workflow builds, publishes to PyPI, then creates the GitHub release
+- [ ] Verify: from outside the checkout, run uv run --no-project --isolated --with DIST==X.Y.Z python -c "import MODULE"
 ```

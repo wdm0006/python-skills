@@ -103,10 +103,10 @@ def old_function():
 ```bash
 # 1. Update CHANGELOG.md (move Unreleased to version)
 # 2. Bump version in pyproject.toml and __init__.py
-# 3. Commit and tag
-git commit -am "Release v1.2.0"
+# 3. Review and stage the release files, then commit and tag
+git diff --cached && git commit -m "Release v1.2.0"
 git tag -a v1.2.0 -m "Release v1.2.0"
-git push origin main --tags
+git push origin refs/tags/v1.2.0
 # 4. CI publishes automatically
 ```
 

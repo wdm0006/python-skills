@@ -9,6 +9,8 @@ Usage:
 """
 
 import argparse
+import ast
+from contextlib import contextmanager
 import re
 import sys
 import tomllib
@@ -70,82 +72,89 @@ def bump_version(current: str, spec: str) -> str:
     return spec
 
 
-def update_file(
-    file_path: Path,
-    pattern: str,
-    replacement: str,
-    dry_run: bool = False,
-) -> bool:
-    """Update version in a file using regex."""
-    if not file_path.exists():
-        return False
+def _replace_version(content: str, current: str, target: str) -> str:
+    """Accept a replacement only if it changes exactly project.version."""
+    expected = tomllib.loads(content)
+    expected["project"]["version"] = target
+    pattern = rf"""(?m)^[ \t]*version[ \t]*=[ \t]*(["'])({re.escape(current)})\1"""
+    for match in re.finditer(pattern, content):
+        candidate = content[:match.start(2)] + target + content[match.end(2):]
+        if tomllib.loads(candidate) == expected:
+            return candidate
+    raise ValueError("Cannot safely rewrite project.version")
 
-    content = file_path.read_text()
-    new_content = re.sub(pattern, replacement, content)
 
-    if content == new_content:
-        return False
+def _package_version(content: str, current: str, target: str) -> str:
+    # Restrict edits to a single module-level literal, never comments or examples.
+    lines = content.splitlines(keepends=True)
+    for node in ast.parse(content).body:
+        if not (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id == "__version__"
+                and isinstance(node.value, ast.Constant)):
+            continue
+        if node.value.value != current:
+            raise ValueError("Package __version__ differs from project.version")
+        index = node.lineno - 1
+        pattern = rf"""^(__version__[ \t]*=[ \t]*["']){re.escape(current)}(["'])"""
+        lines[index], count = re.subn(pattern, rf"\g<1>{target}\2", lines[index])
+        if not count:
+            raise ValueError("Unsupported __version__ assignment")
+    return "".join(lines)
 
+
+@contextmanager
+def _rollback(files):
+    originals = {path: path.read_bytes() for path in files if path.is_file()}
+    try:
+        yield
+    except Exception:
+        for path, original in originals.items():
+            if path.read_bytes() != original:
+                path.write_bytes(original)
+        raise
+
+
+def _targets(project_path):
+    return [project_path / "pyproject.toml", project_path / "setup.cfg",
+            *sorted((project_path / "src").glob("*/__init__.py"))]
+
+
+def update_version(project_path: Path, new_version: str, dry_run: bool = False) -> list[str]:
+    current = get_current_version(project_path)
+    if not current or current == new_version:
+        return []
+    parse_version(new_version)
+    pyproject, cfg, *packages = _targets(project_path)
+    content = pyproject.read_bytes().decode()
+    changes = {pyproject: _replace_version(content, current, new_version)}
+    name = tomllib.loads(content)["project"].get("name", "")
+    module = re.sub(r"[-_.]+", "_", name).lower()
+    for init in packages:
+        if init.parent.name != module:
+            continue
+        original = init.read_bytes().decode()
+        updated = _package_version(original, current, new_version)
+        if original != updated:
+            changes[init] = updated
+    if cfg.is_file():
+        lines = cfg.read_bytes().decode().splitlines(keepends=True)
+        in_metadata = False
+        for i, line in enumerate(lines):
+            if line.lstrip().startswith("["):
+                in_metadata = line.strip() == "[metadata]"
+            if in_metadata:
+                lines[i] = re.sub(
+                    rf"^(version[ \t]*=[ \t]*){re.escape(current)}(?=\s*$)",
+                    rf"\g<1>{new_version}", line,
+                )
+        if "".join(lines).encode() != cfg.read_bytes():
+            changes[cfg] = "".join(lines)
     if not dry_run:
-        file_path.write_text(new_content)
-
-    return True
-
-
-def update_version(
-    project_path: Path,
-    new_version: str,
-    dry_run: bool = False,
-) -> list[str]:
-    """Update version in all relevant files."""
-    updated_files = []
-
-    # pyproject.toml
-    pyproject = project_path / "pyproject.toml"
-    if pyproject.exists():
-        content = pyproject.read_text()
-        project_table = re.search(
-            r'(?ms)^[ \t]*\[project\][ \t]*(?:#.*)?$(.*?)(?=^[ \t]*\[|\Z)',
-            content,
-        )
-        if project_table:
-            body_start, body_end = project_table.span(1)
-            body = content[body_start:body_end]
-            new_body = re.sub(
-                r'(?m)^([ \t]*version[ \t]*=[ \t]*)(["\'])[^"\'\n]+\2(?=[ \t]*(?:#.*)?$)',
-                rf'\g<1>\g<2>{new_version}\g<2>',
-                body,
-                count=1,
-            )
-            new_content = content[:body_start] + new_body + content[body_end:]
-            if new_content != content:
-                if not dry_run:
-                    pyproject.write_text(new_content)
-                updated_files.append(str(pyproject))
-
-    # Top-level package __init__.py (src/<package>/__init__.py), not every subpackage.
-    src = project_path / "src"
-    if src.is_dir():
-        for init_file in src.glob("*/__init__.py"):
-            if update_file(
-                init_file,
-                r'__version__\s*=\s*"[^"]+"',
-                f'__version__ = "{new_version}"',
-                dry_run,
-            ):
-                updated_files.append(str(init_file))
-
-    # setup.cfg (legacy; match only the metadata version line)
-    setup_cfg = project_path / "setup.cfg"
-    if update_file(
-        setup_cfg,
-        r'(?m)^version\s*=\s*[\d.]+\s*$',
-        f'version = {new_version}',
-        dry_run,
-    ):
-        updated_files.append(str(setup_cfg))
-
-    return updated_files
+        with _rollback(changes):
+            for path, text in changes.items():
+                path.write_bytes(text.encode())
+    return [str(path) for path in changes]
 
 
 def update_changelog(
@@ -227,7 +236,12 @@ def main():
         parser.print_help()
         sys.exit(1)
 
-    current = get_current_version(project_path)
+    try:
+        current = get_current_version(project_path)
+        if current:
+            parse_version(current)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
     if not current:
         print("Error: Could not find version in pyproject.toml")
         sys.exit(1)
@@ -252,13 +266,24 @@ def main():
     else:
         print("\nUpdating:")
 
-    updated = update_version(project_path, new_version, args.dry_run)
+    try:
+        files = _targets(project_path)
+        if args.changelog:
+            files.append(project_path / "CHANGELOG.md")
+        if any(not path.resolve().is_relative_to(project_path) for path in files):
+            raise ValueError("Release files must stay within the project")
+        with _rollback(files):
+            updated = update_version(project_path, new_version, args.dry_run)
+            if args.changelog:
+                outcome = update_changelog(project_path, new_version, args.dry_run)
+    except (ValueError, OSError, SyntaxError) as exc:
+        print(f"Error: {exc}")
+        sys.exit(1)
     for f in updated:
         print(f"  - {f}")
 
     if args.changelog:
         changelog = project_path / "CHANGELOG.md"
-        outcome = update_changelog(project_path, new_version, args.dry_run)
         if outcome == CHANGELOG_UPDATED:
             print(f"  - {changelog}")
         elif outcome == CHANGELOG_ALREADY_RELEASED:
@@ -287,10 +312,10 @@ def main():
     else:
         print(f"\nVersion bumped to {new_version}")
         print("\nNext steps:")
-        print("  git add -A")
+        print("  Review the diff and stage only the release files. Verify the staged diff.")
         print(f'  git commit -m "Bump version to {new_version}"')
         print(f'  git tag -a v{new_version} -m "Release v{new_version}"')
-        print("  git push origin main --tags")
+        print(f"  git push origin refs/tags/v{new_version}")
 
 
 if __name__ == "__main__":
