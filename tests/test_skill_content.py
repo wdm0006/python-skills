@@ -129,6 +129,23 @@ class SkillContentTests(unittest.TestCase):
                 ]
                 self.assertEqual(missing, [], "broken relative links")
 
+    def test_skills_can_be_installed_individually(self):
+        # Installers may copy only one skill and rename its directory.
+        prefix = "https://github.com/wdm0006/python-skills/blob/main/"
+        for skill in self.skill_files():
+            for page in skill.parent.rglob("*.md"):
+                with self.subTest(page=page.relative_to(ROOT)):
+                    for target in relative_links(page):
+                        self.assertTrue(
+                            (page.parent / target).resolve().is_relative_to(skill.parent.resolve()),
+                            f"Link leaves the installed skill: {target}",
+                        )
+                    for match in LINK.finditer(FENCE.sub("", page.read_text())):
+                        url = match["target"]
+                        if url.startswith(prefix):
+                            target = url.removeprefix(prefix).split("#", 1)[0]
+                            self.assertTrue((ROOT / target).is_file(), f"Broken repository link: {url}")
+
     def test_link_scanner_ignores_fenced_code(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

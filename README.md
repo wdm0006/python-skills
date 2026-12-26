@@ -1,46 +1,69 @@
-# Developer Skills for Claude Code
+# Developer skills for coding agents
 
-A growing, multi-language set of opinionated, checklist-driven Claude Code skills for professional software development. It began as a Python library-development toolkit (based on the guide at [mcginniscommawill.com](https://mcginniscommawill.com/guides/python-library-development/)) and now also covers Go, Swift/Apple apps, Rust, Scala, and browser extensions. Install only the languages and bundles that make sense for you.
+Install individual skills for Codex, Cursor or GitHub Copilot, or choose a Claude Code bundle.
+The collection grew from the [Python library development guide](https://mcginniscommawill.com/guides/python-library-development/)
+and now covers Go, Swift, Rust, Scala, browser extensions, UI design, data analysis and delivery.
 
-## Installation
+[Quick start](#quick-start) · [Choose a workflow](#choose-a-workflow) · [All skills](#available-skills) · [Claude Code bundles](#plugin-bundles) · [Contributing](CONTRIBUTING.md)
 
-### Step 1: Add the Marketplace
+## Quick start
 
-First, add this repository as a plugin marketplace in Claude Code:
+### Codex, Cursor and GitHub Copilot
 
+From your project root, use Node.js and the [skills CLI](https://github.com/vercel-labs/skills).
+List the available skills, then install the ones you want. This example installs
+cinematic UI, browser verification and prose editing for Codex.
+
+```bash
+npx skills@1.12.2 add wdm0006/python-skills --list
+npx skills@1.12.2 add wdm0006/python-skills -a codex --skill directing-cinematic-ui verifying-ui-with-playwright editing-prose-with-riff
 ```
-/plugin marketplace add wdm0006/python-skills
+
+Replace `codex` with `cursor` or `github-copilot` as needed. Use the **skill names**
+from the [catalog](#available-skills) after `--skill`. For example, use
+`--skill verifying-ui-with-playwright` for browser checks alone.
+
+Inspect the installed `.agents/skills/<name>/SKILL.md` files and review any scripts
+before running them. Start a fresh session and try a request from the table below.
+The [Codex skill guide](https://learn.chatgpt.com/docs/build-skills) covers discovery and scope.
+
+### Claude Code
+
+Run these commands in your shell to start with Python project setup, code quality and testing.
+For a different workflow, replace `python-library-foundations` with a **bundle ID** from the table.
+
+```bash
+claude plugin marketplace add wdm0006/python-skills
+claude plugin install python-library-foundations@dev-skills
 ```
 
-### Step 2: Install the Bundles You Need
+Check `/plugin list` or run `claude plugin details python-library-foundations@dev-skills`
+in your shell. Bundles overlap. Check [bundle membership](#plugin-bundles) before
+installing several. The `python-library-complete` bundle includes every Python and common skill.
 
-#### Choose a starting bundle
+## Choose a workflow
 
-For most Python libraries, start with **python-library-foundations**. Choose
-**python-library-complete** only if you want all Python and common skills,
-including UI, branch policy and release tooling. Bundles overlap. Check
-[the membership list](#plugin-bundles) before installing more than one.
+| Task | Claude Code bundle | Try asking |
+|---|---|---|
+| Start a Python library | `python-library-foundations` | Set up acme-parser with tests, linting and CI. |
+| Review a library | `python-library-quality` | Review this public API for compatibility, security and performance risks. |
+| Plan a web deployment | `python-web-app` | Check this [Terraform plan](skills/python/web-app-architecture/TERRAFORM.md) for a database replacement before we deploy. |
+| Expose tools over MCP | `python-mcp-servers` | Wrap this CLI as an MCP server and test its error responses. |
+| Test an Apple app | `swift-apps` | Verify a cold deep link after [Simulator state restoration](skills/swift/apps/SIMULATOR.md). |
+| Review a browser extension | `browser-extensions` | Check the service worker for lost storage updates. |
+| Design an interface | `ui-design` | Review the form’s keyboard navigation, loading state and error messages. |
+| Build a product story | `cinematic-ui` | Show how overnight routes work, edit the copy and capture phone and reduced-motion views. |
+| Check a browser flow | `playwright` | Confirm focus returns to the trigger after closing this dialog. |
+| Edit prose | `riff` | Tighten these release notes while preserving dates, numbers and caveats. |
+| Review a chart | `reporting-derived-metrics` | Check [join cardinality and denominators](skills/common/derived-metrics/DATA_REVIEW.md) before publishing this rate. |
+| Verify a fix | `merging-concurrent-branches` | Verify [which revision passed CI](skills/common/concurrent-branches/DELIVERY.md) and whether the fix reached main. |
 
-| Task | Starting bundle | What it contains | Try this request after installing |
-|---|---|---|---|
-| Start a Python library | `python-library-foundations` | Project setup, code quality and testing guidance. | "Set up a new Python library called `acme-parser` with tests, linting and CI." |
-| Improve an existing library | `python-library-quality` | Security, performance, lazy-dependency, API design, destructive-operation, git hygiene and GitHub Actions guidance, plus external-behavior verification and untrusted-content rendering. | "Review this library's public API and flag security and performance risks." |
-| Build a Python web app | `python-web-app` | A FastAPI/Postgres reference architecture, plus configuration, untrusted-content rendering and UI design guidance. | "Plan the structure for a FastAPI app with login and Stripe billing." |
-| Expose Python tools through MCP | `python-mcp-servers` | FastMCP server design, plus cross-surface consistency and configuration guidance. | "Wrap this command-line tool as an MCP server with clear error handling." |
-| Build an Apple app | `swift-apps` | Swift/Xcode build and CI guidance, TestFlight/App Store release guidance, plus git hygiene, Actions and UI design. | "Set up unsigned CI builds for my Xcode project." |
-| Build a browser extension | `browser-extensions` | Manifest V3 guidance, plus configuration, build artifacts, rendering, git hygiene, Actions and UI guidance. | "Review my service worker's message handling and chrome.storage usage." |
+The `cinematic-ui` bundle includes Playwright and Riff guidance. Installing the
+skills leaves browser binaries and lint tools to you. See the [Playwright](skills/common/playwright/SKILL.md)
+and [Riff](skills/common/riff/SKILL.md) guides for prerequisites.
 
-For a launch page or a product story, install **cinematic-ui**. It includes
-the [art direction guide](skills/common/cinematic-ui/SKILL.md),
-[Playwright verification](skills/common/playwright/SKILL.md) and
-[Riff editing](skills/common/riff/SKILL.md). The last two are also standalone
-bundles. The existing ui-design bundle handles everyday interface design.
-
-Try “Use the product’s route map to explain overnight arrivals. Reframe it
-for phones, check the copy with local Riff rules, and inspect the opening,
-midpoint and reduced-motion state in Playwright.”
-
-#### Install commands
+<details>
+<summary>All install commands for the Claude Code prompt (choose one line)</summary>
 
 <!-- install -->
 ```
@@ -79,103 +102,105 @@ midpoint and reduced-motion state in Playwright.”
 ```
 <!-- /install -->
 
-### Verify installation
+</details>
 
-Run `/plugin list` in Claude Code. From your shell inspect the installed skills with
-`claude plugin details python-library-foundations@dev-skills`. Try the matching
-request above and check which skill Claude actually uses.
+<details>
+<summary>Local development and helper scripts</summary>
 
-For local development, run `claude plugin marketplace add /absolute/path/to/python-skills`
-and install a bundle from that marketplace. Keep the directory tree intact.
-Flattening language directories overwrites skills with shared folder names
-and breaks relative links. Bundle IDs and skill names can differ.
+For a local Claude Code marketplace, run
+`claude plugin marketplace add /absolute/path/to/python-skills` and install
+a bundle. Keep the source tree intact. Some languages share folder names.
 
-Helper commands shown as `python scripts/...` use paths relative to the
-installed skill directory. Invoke the script by absolute path from your target
-project (or its parent for scaffolding). Use Python 3.11 or newer.
+Commands like `python scripts/...` refer to files inside the installed skill.
+Run the script by absolute path from your target project (or its parent for
+scaffolding). Use Python 3.11 or newer.
+
+</details>
 
 ## Available Skills
+
+[Python](#python) · [Go](#go) · [Swift](#swift--apple-platforms) · [Rust](#rust) · [Scala](#scala) · [Extensions](#javascript--browser-extensions) · [Common](#common-language-agnostic)
 
 ### Python
 
 | Skill | Description | Based On |
 |-------|-------------|----------|
-| **setting-up-python-libraries** | Project setup with pyproject.toml, uv, ruff, pytest, pre-commit, GitHub Actions | [Defining Library Scope](https://mcginniscommawill.com/posts/2025-01-17-defining-library-scope/), [Dependency Management](https://mcginniscommawill.com/posts/2025-01-21-dependency-management/), [Licensing](https://mcginniscommawill.com/posts/2025-01-24-licensing-your-project/), [pyproject.toml Explained](https://mcginniscommawill.com/posts/2025-01-26-pyproject-toml-explained/) |
-| **improving-python-code-quality** | Ruff linting, mypy type checking, Pythonic idioms, refactoring | [Linting & Formatting with Ruff](https://mcginniscommawill.com/posts/2025-01-30-linting-formatting-ruff/), [Understanding McCabe Complexity](https://mcginniscommawill.com/posts/2025-04-24-understanding-mccabe-complexity/), [Adding Type Hints](https://mcginniscommawill.com/posts/2025-04-03-pygeohash-type-hints/) |
-| **testing-python-libraries** | Pytest test suites, fixtures, parametrization, Hypothesis property-based testing | [Testing with Pytest](https://mcginniscommawill.com/posts/2025-02-04-testing-pytest-intro/), [Testing Coverage](https://mcginniscommawill.com/posts/2025-02-09-testing-coverage/), [Testing with Tox](https://mcginniscommawill.com/posts/2025-02-13-testing-tox/), [Testing with Mocking](https://mcginniscommawill.com/posts/2025-02-16-testing-mocking/) |
-| **auditing-python-security** | Security audits with Bandit, pip-audit, Semgrep, detect-secrets | [Avoiding Injection Flaws](https://mcginniscommawill.com/posts/2025-01-18-avoiding-injection-flaws/), [Intro to Bandit](https://mcginniscommawill.com/posts/2025-01-25-intro-to-bandit/), [Dependency Security](https://mcginniscommawill.com/posts/2025-01-27-dependency-security-pip-audit/), [Handling Sensitive Data](https://mcginniscommawill.com/posts/2025-01-29-handling-sensitive-data/), [Secure Coding Practices](https://mcginniscommawill.com/posts/2025-02-02-secure-coding-practices/) |
-| **designing-python-apis** | API design principles, deprecation, breaking changes, error handling | [The Art of API Design](https://mcginniscommawill.com/posts/2025-02-03-art-of-api-design/), [Designing for Developer Joy](https://mcginniscommawill.com/posts/2025-02-06-designing-for-developer-joy/) |
-| **documenting-python-libraries** | Google-style docstrings, Sphinx setup, ReadTheDocs configuration | [Writing Effective Docstrings](https://mcginniscommawill.com/posts/2025-03-06-writing-effective-docstrings/), [Getting Started with Sphinx](https://mcginniscommawill.com/posts/2025-03-15-getting-started-sphinx/), [Automating Docs Deployment](https://mcginniscommawill.com/posts/2025-03-23-automating-docs-deployment/), [Documenting Your Library's API](https://mcginniscommawill.com/posts/2025-03-30-documenting-library-api/) |
-| **packaging-python-libraries** | pyproject.toml, PyPI publishing, trusted publishing, wheel building | [pyproject.toml Explained](https://mcginniscommawill.com/posts/2025-01-26-pyproject-toml-explained/), [Publishing PyGeohash](https://mcginniscommawill.com/posts/2025-04-06-pygeohash-publishing/) |
-| **managing-python-releases** | Semantic versioning, changelogs, release automation, deprecation workflows | [Semantic Versioning](https://mcginniscommawill.com/posts/2025-01-28-semantic-versioning/) |
-| **optimizing-python-performance** | Profiling, memory analysis, benchmarking, optimization strategies | [Performance Benchmarking](https://mcginniscommawill.com/posts/2025-02-22-testing-benchmark/), [Profiling with PyInstrument](https://mcginniscommawill.com/posts/2025-02-25-testing-profiling-pyinstrument/), [Memory Profiling with Memray](https://mcginniscommawill.com/posts/2025-03-01-testing-profiling-memray/) |
-| **deferring-heavy-dependencies** | Keeping ML models, dictionaries and large imports off cheap code paths — lazy fields instead of constructor work, factories split by what the path needs, per-call timing in a fresh process, one-time import vs repeated model load, and the tests that only now bite | — |
-| **building-python-clis** | Click/Typer CLIs, command groups, shell completion, CLI testing | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
-| **building-python-communities** | CONTRIBUTING.md, issue templates, PR templates, GitHub automation | [Building Engaging Community](https://mcginniscommawill.com/posts/2025-01-22-building-engaging-community/), [Inner Source Introduction](https://mcginniscommawill.com/posts/2025-02-11-inner-source-introduction/), [From Silos to Shared Libraries](https://mcginniscommawill.com/posts/2025-02-18-silos-to-shared-libraries/) |
-| **reviewing-python-libraries** | Comprehensive library reviews across all quality dimensions | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
-| **building-python-web-apps** | Opinionated reference architecture for production web apps — FastAPI, async SQLAlchemy/Postgres, centralized bcrypt password limits, fail-closed distributed auth rate limiting, Stripe billing, Jinja or SPA frontends, and Dockerized deployment via Terraform | Production web app patterns |
-| **building-python-mcp-servers** | Robust Python MCP servers with FastMCP — tool design, error contracts, event-loop-safe blocking work, CLI/subprocess wrapping, single-file vs packaged distribution, testing, and prompt-injection awareness | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
-| **building-llm-backed-features** | Application features on top of an LLM API — prompt surfaces that drift apart, filtered evaluator sets that cannot silently become clean passes, config wiring validated at boot, live-model tests kept out of CI, stochastic accuracy evaluation, and output that doesn't over-claim | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
+| [setting-up-python-libraries](skills/python/project-setup/SKILL.md) | Project setup with pyproject.toml, uv, ruff, pytest, pre-commit, GitHub Actions | [Defining Library Scope](https://mcginniscommawill.com/posts/2025-01-17-defining-library-scope/), [Dependency Management](https://mcginniscommawill.com/posts/2025-01-21-dependency-management/), [Licensing](https://mcginniscommawill.com/posts/2025-01-24-licensing-your-project/), [pyproject.toml Explained](https://mcginniscommawill.com/posts/2025-01-26-pyproject-toml-explained/) |
+| [improving-python-code-quality](skills/python/code-quality/SKILL.md) | Ruff linting, mypy type checking, Pythonic idioms, refactoring | [Linting & Formatting with Ruff](https://mcginniscommawill.com/posts/2025-01-30-linting-formatting-ruff/), [Understanding McCabe Complexity](https://mcginniscommawill.com/posts/2025-04-24-understanding-mccabe-complexity/), [Adding Type Hints](https://mcginniscommawill.com/posts/2025-04-03-pygeohash-type-hints/) |
+| [testing-python-libraries](skills/python/testing-strategy/SKILL.md) | Pytest test suites, fixtures, parametrization, Hypothesis property-based testing | [Testing with Pytest](https://mcginniscommawill.com/posts/2025-02-04-testing-pytest-intro/), [Testing Coverage](https://mcginniscommawill.com/posts/2025-02-09-testing-coverage/), [Testing with Tox](https://mcginniscommawill.com/posts/2025-02-13-testing-tox/), [Testing with Mocking](https://mcginniscommawill.com/posts/2025-02-16-testing-mocking/) |
+| [auditing-python-security](skills/python/security-audit/SKILL.md) | Security audits with Bandit, pip-audit, Semgrep, detect-secrets | [Avoiding Injection Flaws](https://mcginniscommawill.com/posts/2025-01-18-avoiding-injection-flaws/), [Intro to Bandit](https://mcginniscommawill.com/posts/2025-01-25-intro-to-bandit/), [Dependency Security](https://mcginniscommawill.com/posts/2025-01-27-dependency-security-pip-audit/), [Handling Sensitive Data](https://mcginniscommawill.com/posts/2025-01-29-handling-sensitive-data/), [Secure Coding Practices](https://mcginniscommawill.com/posts/2025-02-02-secure-coding-practices/) |
+| [designing-python-apis](skills/python/api-design/SKILL.md) | API design principles, deprecation, breaking changes, error handling | [The Art of API Design](https://mcginniscommawill.com/posts/2025-02-03-art-of-api-design/), [Designing for Developer Joy](https://mcginniscommawill.com/posts/2025-02-06-designing-for-developer-joy/) |
+| [documenting-python-libraries](skills/python/documentation/SKILL.md) | Google-style docstrings, Sphinx setup, ReadTheDocs configuration | [Writing Effective Docstrings](https://mcginniscommawill.com/posts/2025-03-06-writing-effective-docstrings/), [Getting Started with Sphinx](https://mcginniscommawill.com/posts/2025-03-15-getting-started-sphinx/), [Automating Docs Deployment](https://mcginniscommawill.com/posts/2025-03-23-automating-docs-deployment/), [Documenting Your Library's API](https://mcginniscommawill.com/posts/2025-03-30-documenting-library-api/) |
+| [packaging-python-libraries](skills/python/packaging/SKILL.md) | pyproject.toml, PyPI publishing, trusted publishing, wheel building | [pyproject.toml Explained](https://mcginniscommawill.com/posts/2025-01-26-pyproject-toml-explained/), [Publishing PyGeohash](https://mcginniscommawill.com/posts/2025-04-06-pygeohash-publishing/) |
+| [managing-python-releases](skills/python/release-management/SKILL.md) | Semantic versioning, changelogs, release automation, deprecation workflows | [Semantic Versioning](https://mcginniscommawill.com/posts/2025-01-28-semantic-versioning/) |
+| [optimizing-python-performance](skills/python/performance/SKILL.md) | Profiling, memory analysis, benchmarking, optimization strategies | [Performance Benchmarking](https://mcginniscommawill.com/posts/2025-02-22-testing-benchmark/), [Profiling with PyInstrument](https://mcginniscommawill.com/posts/2025-02-25-testing-profiling-pyinstrument/), [Memory Profiling with Memray](https://mcginniscommawill.com/posts/2025-03-01-testing-profiling-memray/) |
+| [deferring-heavy-dependencies](skills/python/lazy-dependencies/SKILL.md) | Defer costly imports and model loads, then measure startup and repeat calls. | — |
+| [building-python-clis](skills/python/cli-development/SKILL.md) | Click/Typer CLIs, command groups, shell completion, CLI testing | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
+| [building-python-communities](skills/python/community/SKILL.md) | CONTRIBUTING.md, issue templates, PR templates, GitHub automation | [Building Engaging Community](https://mcginniscommawill.com/posts/2025-01-22-building-engaging-community/), [Inner Source Introduction](https://mcginniscommawill.com/posts/2025-02-11-inner-source-introduction/), [From Silos to Shared Libraries](https://mcginniscommawill.com/posts/2025-02-18-silos-to-shared-libraries/) |
+| [reviewing-python-libraries](skills/python/library-review/SKILL.md) | Comprehensive library reviews across all quality dimensions | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
+| [building-python-web-apps](skills/python/web-app-architecture/SKILL.md) | Build FastAPI apps with Postgres, authentication, Stripe and Docker. Review Terraform plans. | Production web app patterns |
+| [building-python-mcp-servers](skills/python/mcp-servers/SKILL.md) | Design and test FastMCP tools, error contracts and asynchronous wrappers for blocking calls. | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
+| [building-llm-backed-features](skills/python/llm-features/SKILL.md) | Keep prompts and configuration consistent, validate structured output and measure accuracy. | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
 
 ### Go
 
 | Skill | Description |
 |-------|-------------|
-| **building-go-projects** | Go project setup with a CI gate that actually gates — module-path correctness, golangci-lint config matched to the installed major, deterministic gofmt, pinned toolchain, meaningful test/lint jobs, injectable git/gh runners, and safe outbound HTTP |
+| [building-go-projects](skills/go/projects/SKILL.md) | Set up Go modules, linting and CI checks that run the intended tests. |
 
 ### Swift / Apple Platforms
 
 | Skill | Description |
 |-------|-------------|
-| **building-swift-apps** | Native Swift/SwiftUI apps for macOS/iOS — unsigned CI builds (`CODE_SIGNING_ALLOWED=NO`), the hand-maintained pbxproj, SwiftPM-vs-app-target test boundaries, SourceKit false positives, gitignored base xcconfig, Keychain vs UserDefaults + OAuth state/PKCE, CloudKit/SwiftData constraints, and deterministic dates/RNG |
-| **shipping-swift-apps** | Releasing to TestFlight and the App Store — one App Store Connect API key for both fastlane and `xcodebuild`, metadata/pricing lanes that can't submit a build, headless `archive` + `-exportArchive destination=upload`, build numbers read from the API instead of guessed, closed pre-release trains, `SKIP_INSTALL` for bundled helper apps, per-destination archives for multiplatform targets, and keeping `.p8`/`.env` credentials ignored |
+| [building-swift-apps](skills/swift/apps/SKILL.md) | Build SwiftUI apps in Xcode, diagnose target issues and verify deep links and Dynamic Type in Simulator. |
+| [shipping-swift-apps](skills/swift/releases/SKILL.md) | Sign, archive and upload releases to TestFlight and the App Store with fastlane and Xcode. |
 
 ### Rust
 
 | Skill | Description |
 |-------|-------------|
-| **building-rust-crates** | Rust crate setup, testing, and publishing — Cargo layout, a fmt/clippy(`-D warnings`)/test CI gate, MSRV pinning, feature-flag hygiene, no-`unwrap`-in-libraries, and crates.io publishing with cargo-release |
+| [building-rust-crates](skills/rust/crates/SKILL.md) | Configure Cargo, check features and minimum Rust versions, and publish to crates.io. |
 
 ### Scala
 
 | Skill | Description |
 |-------|-------------|
-| **building-scala-projects** | Scala project setup, testing, and publishing — sbt build layout, scalafmt/scalafix gates, Scala 2-vs-3 cross-building, real (non-no-op) test jobs, and Maven Central publishing via sbt-ci-release |
+| [building-scala-projects](skills/scala/projects/SKILL.md) | Build with sbt, cross-test Scala versions and publish to Maven Central. |
 
 ### JavaScript / Browser Extensions
 
 | Skill | Description |
 |-------|-------------|
-| **building-browser-extensions** | Manifest V3 extensions — service-worker message channels that survive teardown (`return true` + awaited responses), `??`-based numeric settings reads (`0` is a valid hour), lost-update-safe `chrome.storage` writes over defaults, JS-side settings validation (inert HTML `min`/`max`), and a Jest chrome mock that can actually fail |
+| [building-browser-extensions](skills/javascript/browser-extensions/SKILL.md) | Handle Manifest V3 worker restarts, storage updates and browser API mocks. |
 
 ### Common (language-agnostic)
 
 | Skill | Description | Based On |
 |-------|-------------|----------|
-| **rendering-untrusted-content** | Render stored/authored/imported content into HTML without shipping XSS — enumerating autoescape bypasses (`\|safe`, `Markup`, `innerHTML`), sanitizing Markdown output with an allowlist (Markdown preserves raw HTML by design), keeping table-cell `style` so alignment survives, escaping on both the server and the DOM, and sanitization tests that assert on the rendered prose rather than the JSON-LD copy | — |
-| **keeping-git-repos-clean** | Prevent, detect, and remediate committed secrets and dev artifacts — .gitignore, `git rm --cached`, history scrubbing, credential rotation. Bundled into every language's plugin. | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
-| **running-github-actions-efficiently** | Build GitHub Actions workflows that gate the intended work — focused triggers, pinned toolchains, explicit permissions, reproducible local commands, and jobs that fail when their checks fail | — |
-| **enforcing-branch-protection** | Audit and enforce GitHub branch protection across repos with Rampart — policy as code in `rampart.yaml`, effective-protection audits (classic protection combined with rulesets), dry-run-first apply with post-write verification, and scheduled fail-closed CI audits with baselines | — |
-| **verifying-external-behavior** | Confirm what a third-party library, remote API, build backend, or scraped document actually does before depending on it — throwaway probes that run in seconds, permissive clients that forward a misspelled selector instead of rejecting it, status codes that differ between the collection and item forms of a resource, summary response shapes that make a "we already have it" fast path always-false, fakes that only prove your code calls the fake, and dry-runs that skip the step that fails | — |
-| **shipping-build-artifacts** | Make the build step a real gate on what you distribute — build scripts that warn and exit 0 on a missing input, size checks with only an upper bound, hand-maintained file lists that drift from the entrypoints they must cover, committed bundles that go stale when only the source changes, GNU-only shell that aborts on the other OS, and verification that runs against the source tree instead of the artifact | — |
-| **running-resumable-sync-jobs** | Batch/sync jobs that fail honestly — exit codes that report partial failure, checkpoints safe to resume, per-item tolerance vs. fatal abort, unknown-vs-coerced-`0` in aggregated output, bounded per-page retries, dry-runs that mutate in-memory state identically, and compensating reserved quota | — |
-| **reproducing-ci-locally** | Make the local check agree with the runner — deriving the command, paths, marker expression and `env:` from the workflow file rather than the Makefile, running each gate step separately because the first failure hides the rest, pinning the linter version CI resolves (an unpinned formatter that widens file coverage reddens every open PR), building the interpreter and extras the runner builds, fixing divergence in shared config rather than in the YAML, and confirming a run is green instead of explaining a red job away | — |
-| **permissioning-ci-workflows** | Give a CI job exactly the credentials it needs and know when it has none — explicit `permissions:` blocks instead of the repo-wide default token scope, the 403's `x-accepted-github-permissions` header naming the missing scope rather than guessing it, a PR comment needing `issues: write` *and* `pull-requests: write`, a job-level block that replaces the workflow floor rather than merging with it, fork pull requests running with a read-only token and no repository secrets, steps skipped on an empty secret and reported as passing, event-conditioned steps that skip on the `synchronize` re-run and turn the job green without fixing anything, why `pull_request_target` is not the workaround, and preferring a check decidable from repo contents over one that needs a token | — |
-| **reporting-derived-metrics** | Compute statistics, scores, and flags from samples that may be too small to support them — undefined dispersion returned as `0.0` and tripping the minimum threshold it is compared against (the least data producing the strongest verdict), `None` vs `0`/`-1`/`NaN` as the sentinel, threshold blocks gated on whether the value was measured, report sentences that narrate findings from absent data, nullability as a public API change, `is None` vs truthiness when `[]`/`0` are real results, and broad excepts that disguise a metric bug as a normal-shaped result | — |
-| **normalizing-text-for-measurement** | Strip, parse, and segment a document before something else measures it — a close token that emits no separator fusing `# Title` into the paragraph below it so word counts drop and readability worsens with heading density, the two metric classes failing on different residue — character-based ones (reading time, size limits, token estimates) inflated by link targets and table pipes, word-based ones (word count, readability) corrupted by missing block boundaries — a sibling function that never calls the normalizer at all, a bare parser constructor whose preset reclassifies a table as a paragraph, sections keyed by heading text that collapse on repeats and double-count into an ancestor, deliberate lossiness indistinguishable from a bug, and regression tests that assert markdown-equals-plain-equivalent rather than a float from an unpinned library | — |
-| **shipping-across-surfaces** | Land a change everywhere the same fact is stated — enumerating the surface inventory (landing copy, structured data, docs, `llms.txt`, changelog plus the version badge repeated in every page's nav, sitemap, README, descriptions embedded in code, and untyped frontend consumers of typed responses), generating a surface instead of restating it, drift tests that compare against the live registry rather than a second hand-written list, never hand-maintaining a snapshot of a surface another codebase owns, paired producer/consumer PRs for format changes, and keeping overloaded product words apart | — |
-| **wiring-application-config** | Load, merge, and validate layered configuration (defaults plus a user YAML/TOML/JSON file or a stored settings object) so a mis-wired key fails loudly — sections the code reads that exist nowhere and sections nothing reads, strictness at the load boundary instead of `.get(key, default)` in every consumer, unknown keys and wrong types dropped with a warning naming the dotted path, `bool` excluded before any integer check, defaults deep-copied so a merge cannot alias them, `get(key, default)`/`??` rather than `or`/`||` for falsy-but-valid values, write-backs that re-read and merge over full defaults, and bootstrap logging ordered so the loader's own warnings survive | — |
-| **concurrent-branches** | Resolve conflicts when several branches are open against one repo at once — finding the hotspot files nearly every commit touches, additive registries unioned rather than chosen (a taken side deletes a component that is still on disk), version and sequence fields recomputed from the integration branch instead of merged, generated artifacts (minified bundles, built PDFs, compiled schemas) rebuilt from resolved sources rather than text- or binary-merged, files serialized from maps sorted by a stable key so diffs stay reviewable, shared identifiers appended and never renumbered, duplicate test names after a union merge, and re-running the real gate because neither branch's CI covered their union | — |
-| **guarding-destructive-operations** | Put real preconditions on operations with no undo — irreversible bulk deletes and history rewrites that are only correct in a dedicated single-purpose target, refusing rather than warning and shipping no `--force`, placing the guard ahead of the first statement with an effect so a rejected run leaves everything byte-identical, structural ownership checks (`p == base or p.startswith(base + "/")`) instead of a bare prefix that admits `base-backup/`, name validation *and* resolved-path containment as two independent checks (only the second stops a symlink inside the directory), the deliberate dry-run gap, broad excepts upstream that turn a refusal into an ordinary result shape, and mutating each half of the guard separately | — |
-| **calibrating-thresholds-and-baselines** | Check that a score-threshold-flag pipeline separates anything before trusting or tuning it — a committed reference baseline with a `created:` date and a `sample_size:` but no regeneration script in the tree (and a duplicate in-code copy that drifts), a per-character rate compared against a per-word constant so the z-score sits at −3.8 on every input, rate features confounded by item length, per-class fire rates computed off already-persisted output exposing a flag that fires on ~100% of both classes, additive confidence scores where one family contributes once per sub-feature under a single reason, threshold sweeps hardcoded to `>=` so a low-is-anomalous statistic cannot be evaluated, and stating why a display-only feature's fix leaves the confusion matrix unchanged | — |
-| **writing-defect-reports** | Establish a finding before you publish it, and correct it after — an internal anomaly promoted one layer too far into a user-visible headline that does not reproduce, reporting a branch no entry point reaches or a script nothing invokes, guards that can only match the fixture written beside them, a caveat the project's own ledger or design notes already answered, quoted figures re-measured with version/command/date because the dependency behind them is unpinned, prior notes re-verified against the integration branch rather than against the note, the narrowest injection point that reproduces a failure instead of a blanket hook that kills the run first, probe output a harness silently swallows, red checks filed as "pre-existing" under a done claim, and withdrawing a published claim in the thread where it was published | — |
-| **designing-interfaces** | Make a UI look deliberate and current instead of dated or improvised — screenshot before touching anything, audit hierarchy, type scale, spacing scale, color roles, layout and component consistency, introduce design tokens (CSS custom properties or the Tailwind theme) with no visual change before restyling, rebuild primitives with every interactive state, verify with before/after screenshots at desktop and phone width, follow platform conventions in native apps, and scope design work into single-PR issues; includes a starter token set and a modernization playbook for old server-rendered apps | — |
-| **building-accessible-interfaces** | Make UIs usable by keyboard, screen-reader, low-vision and motion-sensitive users — semantic elements before ARIA, a name for every control, visible `:focus-visible` rings and modal focus management, WCAG AA contrast measured with axe rather than eyeballed, reduced motion, 200% zoom and 44px touch targets, and an axe check in tests plus a manual keyboard pass for every UI change | — |
-| **designing-interaction-states** | Design the states screens actually spend their time in — first-run and filtered-empty states with one primary action, loading without flashes or endless spinners, forms that keep input and focus the first invalid field, error messages that say what happened and what to do, success feedback, undo over confirmation and specific danger-styled confirmations for irreversible actions, and consistent microcopy | — |
-| **designing-marketing-pages** | Design landing, pricing and comparison pages that explain the product fast and convert honestly — a plain-words headline and one primary CTA above the fold, real current product screenshots instead of stock art, specific proof and an objection-answering FAQ, pricing that shows the real price and limits, fair comparison pages, reading-tuned type and rhythm, fast responsive first loads, and no dark patterns | — |
-| **directing-cinematic-ui** | Compose a product story, choreograph transitions and verify the rendered result. | [Cinematic UI](https://github.com/akseolabs-seo/cinematic-ui) |
-| **verifying-ui-with-playwright** | Verify browser behavior and capture responsive, motion and reduced-motion frames. | [Playwright](https://playwright.dev/) |
-| **editing-prose-with-riff** | Review prose, preserve facts and compare revisions. | [Riff](https://github.com/scale-venture-partners/riff) |
+| [rendering-untrusted-content](skills/common/rendering-untrusted-content/SKILL.md) | Sanitize Markdown and test escaping in rendered HTML and DOM updates. | — |
+| [keeping-git-repos-clean](skills/common/git-hygiene/SKILL.md) | Prevent and clean up committed secrets and build artifacts. | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
+| [running-github-actions-efficiently](skills/common/github-actions/SKILL.md) | Choose workflow triggers, pin tools and run the right CI jobs. | — |
+| [enforcing-branch-protection](skills/common/branch-protection/SKILL.md) | Audit GitHub branch protections and preview policy changes with Rampart. | — |
+| [verifying-external-behavior](skills/common/verifying-external-behavior/SKILL.md) | Probe a real dependency or API and check that test doubles reproduce its behavior. | — |
+| [shipping-build-artifacts](skills/common/build-artifacts/SKILL.md) | Detect missing or stale files and verify the package users receive. | — |
+| [running-resumable-sync-jobs](skills/common/sync-jobs/SKILL.md) | Handle partial failures, retries, checkpoints and quota limits in batch jobs. | — |
+| [reproducing-ci-locally](skills/common/reproducing-ci-locally/SKILL.md) | Reproduce a failing CI job with matching commands, tool versions and environment. | — |
+| [permissioning-ci-workflows](skills/common/ci-permissions/SKILL.md) | Scope GitHub Actions permissions and diagnose missing credentials on forked PRs. | — |
+| [reporting-derived-metrics](skills/common/derived-metrics/SKILL.md) | Check joins, denominators and chart labels. Distinguish missing measurements from zero. | — |
+| [normalizing-text-for-measurement](skills/common/text-normalization/SKILL.md) | Preserve document boundaries when extracting text for counts and readability scores. | — |
+| [shipping-across-surfaces](skills/common/cross-surface-changes/SKILL.md) | Keep code, docs, metadata and downstream consumers in sync. | — |
+| [wiring-application-config](skills/common/app-config/SKILL.md) | Merge defaults and overrides, validate types and preserve valid zero and false values. | — |
+| [concurrent-branches](skills/common/concurrent-branches/SKILL.md) | Resolve overlapping changes and verify issue fixes against the tested PR revision and merged code. | — |
+| [guarding-destructive-operations](skills/common/destructive-operations/SKILL.md) | Check scope and preconditions before bulk deletes, history rewrites and other irreversible changes. | — |
+| [calibrating-thresholds-and-baselines](skills/common/threshold-calibration/SKILL.md) | Test whether a score separates cases before choosing a threshold. | — |
+| [writing-defect-reports](skills/common/defect-reports/SKILL.md) | Reproduce a finding, establish its impact and correct the report as evidence changes. | — |
+| [designing-interfaces](skills/common/ui-design/SKILL.md) | Review visual hierarchy, typography, spacing and consistency using screenshots. | — |
+| [building-accessible-interfaces](skills/common/accessible-interfaces/SKILL.md) | Check semantics, keyboard access, screen readers, contrast and reduced motion. | — |
+| [designing-interaction-states](skills/common/interaction-states/SKILL.md) | Design loading, empty, error and recovery states. | — |
+| [designing-marketing-pages](skills/common/marketing-pages/SKILL.md) | Explain the product, pricing and tradeoffs on landing and comparison pages. | — |
+| [directing-cinematic-ui](skills/common/cinematic-ui/SKILL.md) | Compose a product story, choreograph transitions and verify the rendered result. | [Cinematic UI](https://github.com/akseolabs-seo/cinematic-ui) |
+| [verifying-ui-with-playwright](skills/common/playwright/SKILL.md) | Verify browser behavior and capture responsive, motion and reduced-motion frames. | [Playwright](https://playwright.dev/) |
+| [editing-prose-with-riff](skills/common/riff/SKILL.md) | Review prose, preserve facts and compare revisions. | [Riff](https://github.com/scale-venture-partners/riff) |
 
 ## Plugin Bundles
 
@@ -213,18 +238,6 @@ project (or its parent for scaffolding). Use Python 3.11 or newer.
 - **wiring-application-config** — `wiring-application-config`.
 - **writing-defect-reports** — `writing-defect-reports`.
 <!-- /bundles -->
-
-## Usage
-
-Try asking Claude about these tasks and check the selected skills.
-
-- Setting up a new project (Python, Go, Rust, Scala) or a Swift/Xcode app
-- Wiring a CI pipeline whose gate actually gates
-- Adding tests, publishing packages, or reviewing code quality
-- Shipping an Xcode app to TestFlight or the App Store
-- Security scanning and keeping secrets out of git
-- Architecting a Python web app or building a Python MCP server
-- And more...
 
 ## Contributing
 
