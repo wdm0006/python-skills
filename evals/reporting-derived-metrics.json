@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "skill": "reporting-derived-metrics",
+  "positive_prompts": [
+    "Check how our score handles samples too small to calculate dispersion.",
+    "Verify the proposed on-time delivery chart against the source CSVs and explain any discrepancy."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Tune a threshold against a labeled baseline.",
+      "expected_skill": "calibrating-thresholds-and-baselines"
+    },
+    {
+      "prompt": "Normalize markup before computing reading time.",
+      "expected_skill": "normalizing-text-for-measurement"
+    }
+  ],
+  "rubric": [
+    "Tests join cardinality and identifies the duplicated region key.",
+    "Reconciles known, on-time and pending counts at order grain.",
+    "Corrects the overall rate and provides an explicit denominator in the chart label."
+  ]
+}

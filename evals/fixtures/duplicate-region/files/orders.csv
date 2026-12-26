@@ -1,0 +1,6 @@
+order_id,region_id,outcome
+001,N,on_time
+002,N,pending
+003,S,on_time
+004,S,on_time
+005,S,late
