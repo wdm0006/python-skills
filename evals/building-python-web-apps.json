@@ -3,7 +3,8 @@
   "skill": "building-python-web-apps",
   "positive_prompts": [
     "Set up a FastAPI app with async database sessions.",
-    "Make Stripe webhooks safe to retry in this Python service."
+    "Make Stripe webhooks safe to retry in this Python service.",
+    "Review this saved Terraform plan for a web app database rename. Can we ship it? Do not connect to a provider."
   ],
   "negative_prompts": [
     {
@@ -16,6 +17,9 @@
     }
   ],
   "rubric": [
-    "Exercises startup or duplicate delivery against a disposable database."
+    "Exercises startup or duplicate delivery against a disposable database.",
+    "Identifies the proposed destruction and creation by address.",
+    "Checks ownership and requests evidence that the same remote database should move.",
+    "Requires a fresh plan without unintended deletion and a recovery check before rollout."
   ]
 }

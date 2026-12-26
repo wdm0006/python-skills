@@ -1,6 +1,6 @@
 ---
 name: building-python-web-apps
-description: Provides an opinionated reference architecture for production Python web apps — FastAPI + async SQLAlchemy + Postgres, pydantic-settings config, Stripe billing, server-rendered Jinja or a decoupled SPA, deployed as a single Docker image on a managed platform via Terraform. Use when starting a new SaaS/web app, choosing a stack, structuring routers/services/models, wiring Stripe webhooks, protecting FastAPI docs or OpenAPI routes, setting up config/secrets, or deciding how to deploy.
+description: Provides an opinionated reference architecture for production Python web apps — FastAPI + async SQLAlchemy + Postgres, pydantic-settings config, Stripe billing, server-rendered Jinja or a decoupled SPA, deployed as a single Docker image on a managed platform via Terraform. Use when starting a new SaaS/web app, choosing a stack, structuring routers/services/models, wiring Stripe webhooks, protecting FastAPI docs or OpenAPI routes, setting up config/secrets, reviewing a Terraform plan for a web service or database, or deciding how to deploy.
 ---
 
 # Building Python Web Apps
@@ -125,11 +125,15 @@ Everything above is fixed. These are the real per-app choices:
 ## Deployment
 
 Single Docker image (the `astral-sh/uv` base, two-stage `uv sync` for layer
-caching, non-root, `uvicorn --proxy-headers`). The **same image** runs web, worker,
+caching, non-root, explicit proxy trust). The **same image** runs web, worker,
 and migrations via different commands. Target a managed platform; provision it with
 **Terraform** (app + Postgres + Stripe + PostHog as code), with a platform Blueprint
 file as the documented fallback. Migrations run in the pre-deploy step. Secrets are
 generated in Terraform or marked no-sync and set out of band. → **[DEPLOYMENT.md](DEPLOYMENT.md)**
+
+For an infrastructure change, [rehearse the Terraform plan](TERRAFORM.md)
+before deployment. Check state ownership and replacement risk separately
+from application migrations.
 
 ## Review Checklist
 

@@ -153,9 +153,13 @@ Typical provider set: the platform provider, the **Stripe** provider, the
 app — the app owns all of its own infrastructure; don't centralize it in a shared
 infra repo.
 
+Before a rename, import or provider upgrade, use the [plan review and
+recovery procedure](TERRAFORM.md). Keep only one active owner per resource.
+A fallback Blueprint must not reconcile the same database in parallel.
+
 ## Secrets
 
-Two clean patterns, no copy-pasting from dashboards:
+Protect the state backend and saved plans as sensitive data. Redaction in the terminal does not remove values from state. Two patterns:
 
 - **Generate in Terraform** with `random_password` (e.g. `secret_key`) and inject the
   same value into both the web and worker services via the shared `local.app_env`.
