@@ -31,7 +31,27 @@ MAX_FINDINGS_SHOWN = 10
 
 # Raised while reading a scanner's stdout that is not JSON, or is JSON in a
 # structure this script cannot walk.
-PARSE_ERRORS = (json.JSONDecodeError, AttributeError, TypeError)
+PARSE_ERRORS = (ValueError, AttributeError, TypeError, KeyError)
+
+
+def _records(items):
+    if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
+        raise ValueError("expected a list of objects")
+    return items
+
+
+def _report(stdout):
+    data = json.loads(stdout)
+    if isinstance(data, dict) and data.get("errors", []) != []:
+        raise ValueError("scanner reported incomplete coverage")
+    return data
+
+
+def _label(record, key):
+    value = record[key]
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"missing or invalid {key}")
+    return value
 
 
 @dataclass
@@ -62,7 +82,7 @@ def _run(cmd: list[str], tool: str, install_hint: str, ok_returncodes=(0, 1)):
 
     if result.returncode not in ok_returncodes:
         return None, ScanResult(
-            tool, False, error=result.stderr.strip() or f"exit code {result.returncode}"
+            tool, False, error=f"exit code {result.returncode}"
         )
     return result.stdout, None
 
@@ -93,10 +113,9 @@ def run_bandit(project_path: Path) -> ScanResult:
         return err
 
     try:
-        data = json.loads(stdout) if stdout else {"results": []}
-        findings = data.get("results", [])
+        findings = _records(_report(stdout)["results"])
         blocking = sum(
-            1 for f in findings if f.get("issue_severity", "").upper() in ("HIGH", "CRITICAL")
+            1 for f in findings if _label(f, "issue_severity").upper() in ("HIGH", "CRITICAL")
         )
     except PARSE_ERRORS as e:
         return _unparseable("bandit", str(e))
@@ -114,10 +133,19 @@ def run_pip_audit(project_path: Path) -> ScanResult:
         return err
 
     try:
-        data = json.loads(stdout) if stdout else []
+        data = _report(stdout)
         # pip-audit returns either a bare list or {"dependencies": [...]} across versions.
-        deps = data.get("dependencies", []) if isinstance(data, dict) else data
-        findings = [d for d in deps if d.get("vulns")]
+        deps = data["dependencies"] if isinstance(data, dict) else data
+        findings = []
+        for dep in _records(deps):
+            if "skip_reason" in dep:
+                raise ValueError("a dependency was skipped")
+            _label(dep, "name")
+            _label(dep, "version")
+            for vuln in _records(dep["vulns"]):
+                _label(vuln, "id")
+            if dep["vulns"]:
+                findings.append(dep)
     except PARSE_ERRORS as e:
         return _unparseable("pip-audit", str(e))
     return ScanResult("pip-audit", True, findings, blocking=len(findings))
@@ -129,15 +157,15 @@ def run_semgrep(project_path: Path) -> ScanResult:
         ["semgrep", "--config", "auto", "--json", "--quiet", str(project_path)],
         "semgrep",
         "uv tool install semgrep",
+        ok_returncodes=(0,),
     )
     if err:
         return err
 
     try:
-        data = json.loads(stdout) if stdout else {"results": []}
-        findings = data.get("results", [])
+        findings = _records(_report(stdout)["results"])
         blocking = sum(
-            1 for f in findings if f.get("extra", {}).get("severity", "").upper() == "ERROR"
+            1 for f in findings if _label(f["extra"], "severity").upper() == "ERROR"
         )
     except PARSE_ERRORS as e:
         return _unparseable("semgrep", str(e))
@@ -150,16 +178,17 @@ def check_secrets(project_path: Path) -> ScanResult:
         ["detect-secrets", "scan", str(project_path)],
         "detect-secrets",
         "uv tool install detect-secrets",
+        ok_returncodes=(0,),
     )
     if err:
         return err
 
     try:
-        data = json.loads(stdout) if stdout else {"results": {}}
+        data = _report(stdout)
         findings = [
-            {"file": file_path, "type": secret.get("type"), "line": secret.get("line_number")}
-            for file_path, secrets in data.get("results", {}).items()
-            for secret in secrets
+            {"file": file_path, "type": _label(secret, "type"), "line": secret.get("line_number")}
+            for file_path, secrets in data["results"].items()
+            for secret in _records(secrets)
         ]
     except PARSE_ERRORS as e:
         return _unparseable("detect-secrets", str(e))
@@ -180,7 +209,8 @@ def _describe(finding) -> str:
         return f"{finding.get('name')} {finding.get('version', '')}: {ids}"
     if "check_id" in finding:  # semgrep
         path = finding.get("path", "unknown")
-        line = finding.get("start", {}).get("line", "?")
+        start = finding.get("start")
+        line = start.get("line", "?") if isinstance(start, dict) else "?"
         sev = finding.get("extra", {}).get("severity", "INFO")
         return f"[{sev}] {finding.get('check_id')} ({path}:{line})"
     if "file" in finding:  # detect-secrets
@@ -258,8 +288,8 @@ def main():
     args = parser.parse_args()
     project_path = args.project_path.resolve()
 
-    if not project_path.exists():
-        print(f"Error: Project path does not exist: {project_path}")
+    if not project_path.is_dir():
+        print(f"Error: Expected a project directory: {project_path}")
         sys.exit(1)
 
     print(f"Scanning: {project_path}\n")
@@ -271,6 +301,8 @@ def main():
         ("secrets", lambda: check_secrets(project_path)),
     ]
 
+    if all(name in args.skip for name, _ in scanners):
+        parser.error("select at least one scanner")
     results = []
     for name, runner in scanners:
         if name in args.skip:
@@ -284,6 +316,7 @@ def main():
     if args.output:
         report_data = {
             "project": str(project_path),
+            "skipped": args.skip,
             "scanners_failed": failed_scanners(results),
             "scanner_failures": len(failed_scanners(results)),
             "results": [

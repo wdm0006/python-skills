@@ -156,14 +156,24 @@ class ParseFailureTests(unittest.TestCase):
                 self.assertEqual(len(scan.findings), findings)
                 self.assertEqual(scan.blocking, blocking)
 
-    def test_empty_output_is_still_a_clean_scan(self):
-        for attr, _tool in self.RUNNERS:
-            with self.subTest(runner=attr), self.stdout(""):
-                scan = getattr(SECURITY_SCAN, attr)(Path("."))
+    def test_missing_reports_fail_but_explicit_empty_results_pass(self):
+        clean = ['{"results":[]}', '{"dependencies":[]}', '{"results":[]}', '{"results":{}}']
+        for (attr, _), payload in zip(self.RUNNERS, clean):
+            for text in ("", "{}", '{"errors":[1]}', payload[:-1] + ',"errors":[1]}'):
+                with self.subTest(runner=attr, text=text), self.stdout(text):
+                    self.assertFalse(getattr(SECURITY_SCAN, attr)(Path(".")).success)
+            with self.stdout(payload):
+                self.assertTrue(getattr(SECURITY_SCAN, attr)(Path(".")).success)
 
-                self.assertTrue(scan.success, scan.error)
-                self.assertEqual(scan.findings, [])
-                self.assertEqual(scan.blocking, 0)
+    def test_invalid_records_do_not_reach_formatter(self):
+        for (attr, _), payload in zip(self.RUNNERS, [
+            '{"results":[{}]}',
+            '[{"name":"x","version":"1","vulns":[{"id":4}]}]',
+            '{"results":[{"extra":{}}]}',
+            '{"results":{"a.py":{}}}',
+        ]):
+            with self.subTest(runner=attr), self.stdout(payload):
+                self.assertFalse(getattr(SECURITY_SCAN, attr)(Path(".")).success)
 
 
 class ReportTests(unittest.TestCase):
@@ -300,6 +310,13 @@ class ExitCodeTests(unittest.TestCase):
         finally:
             sys.argv = original_argv
         return raised.exception.code, out.getvalue()
+
+    def test_no_scanners_is_a_usage_error(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            code, _ = self.run_main_over_scanner_output(
+                "", "--skip", "bandit", "pip-audit", "semgrep", "secrets"
+            )
+        self.assertEqual(code, 2)
 
     def test_unparseable_output_reaches_the_report_and_exits_two(self):
         code, output = self.run_main_over_scanner_output("not-json")

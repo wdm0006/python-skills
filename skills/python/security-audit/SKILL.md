@@ -16,7 +16,7 @@ uv run python scripts/security_scan.py .
 uv run python scripts/security_scan.py . --allow-scanner-failure
 
 # Or individually:
-uvx bandit -r src/ -ll                       # High-severity static analysis
+uvx bandit -r src/ -ll                       # Medium and high severity
 uvx pip-audit .                              # This project's dependencies
 uvx semgrep --config auto src/               # Pattern-based SAST
 uvx detect-secrets scan > .secrets.baseline  # Secrets detection
@@ -24,10 +24,10 @@ uvx detect-secrets scan > .secrets.baseline  # Secrets detection
 
 ## Tool Configuration
 
-**Bandit (.bandit):**
+**Bandit (bandit.yaml, pass -c bandit.yaml explicitly):**
 ```yaml
 exclude_dirs: [tests/, docs/, .venv/]
-skips: [B101]  # assert_used - OK in tests
+
 ```
 
 **pip-audit:**
@@ -45,7 +45,7 @@ uvx pip-audit --fix                   # Auto-fix vulnerabilities
 | Hardcoded secrets | B105, B106 | Environment variables |
 | Weak crypto | B303 | Use SHA-256+, bcrypt for passwords |
 | Pickle untrusted data | B301 | Use JSON instead |
-| Path traversal | B108 | Validate with Path.resolve() |
+| Path traversal | Review containment | Validate with Path.resolve() |
 
 ## Secure Patterns
 
