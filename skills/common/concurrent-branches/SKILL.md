@@ -1,6 +1,6 @@
 ---
 name: concurrent-branches
-description: Resolve conflicts and merges when several branches are open against one repo at the same time — the hotspot files every change must touch (registry manifests, a single version field, shared tool config, one aggregated test module, tracked build output), union-vs-recompute-vs-rebuild as three different correct resolutions, generated artifacts that must never be merged, non-deterministic serialization that makes every branch conflict, renumbered identifiers that git cannot show you, and why a clean auto-merge is not a passing test. Use when rebasing or merging a long-lived branch, resolving conflict markers, reviewing a merge commit, deciding what a repo should commit vs generate, or setting up a repo that will take parallel contributions.
+description: Resolve conflicts and merges when several branches are open against one repo at the same time — the hotspot files every change must touch (registry manifests, a single version field, shared tool config, one aggregated test module, tracked build output), union-vs-recompute-vs-rebuild as three different correct resolutions, generated artifacts that must never be merged, non-deterministic serialization that makes every branch conflict, renumbered identifiers that git cannot show you, and why a clean auto-merge is not a passing test. Use when verifying an issue fix against the current PR head and post-merge CI, rebasing or merging a long-lived branch, resolving conflict markers, reviewing a merge commit, deciding what a repo should commit vs generate, or setting up a repo that will take parallel contributions.
 ---
 
 # Merging Concurrent Branches
@@ -212,6 +212,12 @@ commands locally before pushing: **a resolved merge is code that has never
 existed anywhere before**, and neither branch's CI run covered it. A green check
 on your branch and a green check on main say nothing about their union. See
 **reproducing-ci-locally** for deriving the commands the runner actually uses.
+
+## Verify the actual issue and revision
+
+Connect the original reproduction to the tested revision and the integrated
+result. Follow the [issue-to-merge verification guide](DELIVERY.md) for
+stale checks, merge queues and reruns.
 
 ## Checklist
 

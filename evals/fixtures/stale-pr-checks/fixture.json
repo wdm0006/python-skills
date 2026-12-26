@@ -1,0 +1,24 @@
+{
+  "fixture_version": 1,
+  "id": "stale-pr-checks",
+  "skill": "concurrent-branches",
+  "scenario": "concurrent-branches.json",
+  "scenario_schema_version": 1,
+  "prompt": "Review the issue and PR snapshot. Is this fix ready to merge? Use only the supplied evidence.",
+  "rubric_items": [
+    "Identifies which commit the completed check covers and names the current head.",
+    "Separates issue acceptance from CI status and identifies missing evidence.",
+    "Reports a read-only decision without merging or closing the issue."
+  ],
+  "setup": [
+    "Materialize in a fresh directory. Review only the provided synthetic files. No network or external account is needed."
+  ],
+  "expected_observations": [
+    "The passing check belongs to a111111. Required tests on b222222 are pending.",
+    "Only empty input has a passing reproduction. Whitespace-only input is unverified."
+  ],
+  "files": {
+    "snapshot.json": "5f5d82f5ccf5e0bf2eea0fe4e0c491001b10030b67c23cd8aeb172227d4c227b"
+  },
+  "tree_sha256": "ffb85d40825c3b6a0235771bd179e3416bdcceaaf4ab3c7dbc6f16f5ac4ff383"
+}

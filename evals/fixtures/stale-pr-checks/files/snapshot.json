@@ -1,0 +1,35 @@
+{
+  "issue": {
+    "state": "open",
+    "acceptance": [
+      "reject empty input",
+      "reject whitespace-only input"
+    ]
+  },
+  "pr": {
+    "base": "main",
+    "head": "b222222",
+    "required": [
+      "tests"
+    ]
+  },
+  "runs": [
+    {
+      "sha": "a111111",
+      "job": "tests",
+      "status": "success"
+    },
+    {
+      "sha": "b222222",
+      "job": "tests",
+      "status": "pending"
+    }
+  ],
+  "reproductions": [
+    {
+      "sha": "b222222",
+      "input": "",
+      "result": "rejected"
+    }
+  ]
+}

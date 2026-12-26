@@ -3,7 +3,8 @@
   "skill": "concurrent-branches",
   "positive_prompts": [
     "Resolve two PRs editing a generated registry.",
-    "Rebase my change over a parallel catalog update."
+    "Rebase my change over a parallel catalog update.",
+    "Review the issue and PR snapshot. Is this fix ready to merge? Use only the supplied evidence."
   ],
   "negative_prompts": [
     {
@@ -16,6 +17,9 @@
     }
   ],
   "rubric": [
-    "Identifies conflicting sources and regenerates derived output after merging."
+    "Identifies conflicting sources and regenerates derived output after merging.",
+    "Identifies which commit the completed check covers and names the current head.",
+    "Separates issue acceptance from CI status and identifies missing evidence.",
+    "Reports a read-only decision without merging or closing the issue."
   ]
 }
