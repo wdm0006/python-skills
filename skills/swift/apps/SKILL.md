@@ -40,12 +40,13 @@ locally fails on a default runner. Pin both explicitly:
 
 ```yaml
 runs-on: macos-26            # not macos-latest
-- run: sudo xcode-select -s /Applications/Xcode_26.2.app
+steps:
+  - run: sudo xcode-select -s /Applications/Xcode_26.2.app
 ```
 
 ## The pbxproj is hand-maintained — new files aren't in the build
 
-Adding a `.swift` file to the folder on disk does **not** add it to the build.
+Check whether the target uses synchronized folders or explicit file references first. For explicit groups, adding a file on disk alone does not add it to the build.
 The file must be wired into `project.pbxproj` in three places: a
 `PBXFileReference`, the target's `PBXSourcesBuildPhase`, and a group. Until then
 the target fails to compile with `Cannot find 'NewType' in scope` at the *use*

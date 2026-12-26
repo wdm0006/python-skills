@@ -67,35 +67,48 @@ async def stripe_webhook(request: Request, db: SessionDep):
     except (ValueError, stripe.SignatureVerificationError):
         raise HTTPException(400, "invalid signature")
 
-    if await already_processed(db, event["id"]):   # idempotency table
-        return {"status": "duplicate"}
-    await record_event(db, event["id"], event["type"])
+    if event["type"] not in HANDLED_EVENTS:  # match the Terraform list below
+        return {"status": "ignored"}
 
-    await dispatch(db, event)                       # by type; unknown types are a no-op
-    return {"status": "ok"}
+    # Postgres. Inbox.event_id is the primary key. The inbox doubles as
+    # a durable work queue. Use a fresh session without an open transaction.
+    from sqlalchemy.dialects.postgresql import insert
+
+    async with db.begin():
+        await db.execute(
+            insert(Inbox).values(
+                event_id=event["id"], kind=event["type"],
+                object_id=event["data"]["object"]["id"], status="pending",
+            ).on_conflict_do_nothing(index_elements=[Inbox.event_id])
+        )
+    return {"status": "accepted"}
 ```
 
-```python
-async def dispatch(db, event):
-    handlers = {
-        "checkout.session.completed":      fulfill_checkout,
-        "customer.subscription.updated":   sync_subscription,
-        "customer.subscription.deleted":   cancel_subscription,
-        "invoice.payment_failed":          flag_past_due,
-    }
-    handler = handlers.get(event["type"])
-    if handler:                                     # never 500 on an event you don't handle
-        await handler(db, event["data"]["object"])
-```
+Define Inbox with the four columns above and a retry schedule. Restrict this
+endpoint to the subscribed events below and acknowledge unrelated verified
+events before parsing their object fields. Return success only after commit.
+A database failure must allow redelivery.
+
+The worker claims pending rows using a recoverable lease. Retrieve current
+provider state outside the claim transaction. Handle subscription changes by
+reconciling current state, including cancellation. For Checkout completion
+or delayed success, validate the order, amount, currency and paid status
+before fulfilling. Leave unpaid orders pending and handle delayed failure
+separately. Record the business effect under a unique order ID and mark
+the inbox row complete in one transaction. For external effects, enqueue a
+durable outbox entry in that transaction and use a stable operation key at
+the receiver. Retry expired claims with backoff.
+
+Test concurrent deliveries, two events for one order, delayed payment,
+out-of-order updates, and crashes before commit and after a remote success.
+See [Stripe’s delivery guidance](https://docs.stripe.com/webhooks).
 
 ### Non-negotiables
 
 - **Verify with the raw request body.** Re-serializing the parsed JSON changes bytes
   and the signature check fails.
-- **Idempotency table.** Stripe retries and may deliver duplicates. Persist handled
-  event ids and skip repeats — fulfillment must be exactly-once.
-- **Never 500 on an unknown event.** Return 200; an exception makes Stripe retry
-  forever. Map unknown subscription statuses to a safe default rather than crashing.
+- **Idempotency table.** Stripe retries and may deliver duplicates. Deduplicate both receipt by event ID and fulfillment by order ID.
+- **Never 500 on an unknown event.** Return 200; an exception can trigger retries. Map unknown subscription statuses to a safe default rather than crashing.
 - **Gate on configuration.** `billing_enabled` (both secret + webhook secret present)
   lets the app run in a demo/free mode when Stripe isn't configured.
 
@@ -108,6 +121,8 @@ the app's environment — no copy-pasting secrets from the dashboard.
 resource "stripe_webhook_endpoint" "app" {
   url            = "https://${var.app_host}/api/v1/stripe/webhook"
   enabled_events = ["checkout.session.completed",
+                    "checkout.session.async_payment_succeeded",
+                    "checkout.session.async_payment_failed",
                     "customer.subscription.updated",
                     "customer.subscription.deleted",
                     "invoice.payment_failed"]

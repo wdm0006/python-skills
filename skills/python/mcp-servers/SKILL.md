@@ -18,19 +18,22 @@ from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP("my-server")
 
+# Publish only fields reviewed for disclosure. Keep credentials and private
+# settings out of the tool response, even for a local server.
+PUBLIC_SETTINGS = {"display": {"theme": "system"}, "limits": {"page_size": 25}}
+
 @mcp.tool()
-def read_config(path: str) -> dict:
-    """Read a config file. `path` must be absolute."""
-    p = Path(path)
-    if not p.is_absolute():
-        return {"error": "path must be absolute"}
-    if not p.exists():
-        return {"error": f"no such file: {path}"}
-    return {"data": p.read_text()}
+def read_config(section: str) -> dict:
+    """Read a public configuration section by its logical name."""
+    if section not in PUBLIC_SETTINGS:
+        return {"error": "unknown public section"}
+    return {"data": PUBLIC_SETTINGS[section].copy()}
 
 if __name__ == "__main__":
     mcp.run()
 ```
+
+For file-backed settings, map approved IDs to server-owned files. Restrict the service account, check resolved containment, reject symlinks and special files, bound reads and handle decoding errors. An absolute path alone grants no authority.
 
 ## Error Contract: return, don't raise — and stay consistent
 

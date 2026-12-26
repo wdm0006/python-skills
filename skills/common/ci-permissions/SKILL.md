@@ -139,7 +139,8 @@ jobs:
   build:
     steps:
       - uses: actions/checkout@v4
-        with: { ref: ${{ github.event.pull_request.head.sha }} }
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - run: npm ci && npm test        # executes the contributor's code
 ```
 

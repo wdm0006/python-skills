@@ -17,8 +17,8 @@ description: Builds and manages open source Python library communities including
 git clone https://github.com/user/package.git
 cd package
 uv sync --extra dev
-pre-commit install
-pytest
+uv run pre-commit install
+uv run pytest
 
 ## Making Changes
 
@@ -86,10 +86,13 @@ on:
     types: [opened]
 jobs:
   welcome:
+    permissions:
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/first-interaction@v1
         with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
           pr-message: "Thanks for your first PR! 🎉"
 ```
 

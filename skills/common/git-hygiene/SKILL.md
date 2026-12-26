@@ -23,6 +23,7 @@ To actually stop tracking a file while keeping your local copy:
 git rm --cached path/to/file        # untrack, leave working-tree copy in place
 git rm -r --cached some/dir/        # for a directory
 echo "path/to/file" >> .gitignore   # then ignore it so it doesn't come back
+git add -- .gitignore
 git commit -m "Stop tracking <file>; add to .gitignore"
 ```
 
