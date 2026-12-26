@@ -13,10 +13,11 @@ uv run --no-project --python 3.12 python \
 
 cd smoke-lib
 uv sync --python 3.12 --extra dev
-uv run ruff check src tests
-uv run ruff format --check src tests
-uv run pytest
-uv run mypy src
+git init -q
+git add .
+uv run pre-commit run --all-files
+git diff --exit-code
+make lint typecheck test
 uv build
 
 venv="$work/wheel-venv"
@@ -26,6 +27,9 @@ uv pip install --python "$venv/bin/python" dist/*.whl
 cd "$work"
 "$venv/bin/python" -c "
 import smoke_lib
+from pathlib import Path
+assert Path(smoke_lib.__file__).with_name('py.typed').exists()
+assert smoke_lib.__version__ == '0.1.0'
 assert '$work/smoke-lib/src' not in smoke_lib.__file__, smoke_lib.__file__
 assert '$venv' in smoke_lib.__file__, smoke_lib.__file__
 print('wheel import ok:', smoke_lib.__file__)

@@ -48,7 +48,7 @@ class CreateProjectTests(unittest.TestCase):
             sys.modules.pop("my_project", None)
 
     def test_invalid_package_name_fails_before_creating_directory(self):
-        for name in ("123-library", "has!punctuation", "class"):
+        for name in ("bad.", "_hidden", "école", "123-library", "has!punctuation", "class"):
             with self.subTest(name=name):
                 with self.assertRaisesRegex(ValueError, "valid Python package name"):
                     CREATE_PROJECT.create_project(name)
@@ -133,6 +133,19 @@ class CreateProjectTests(unittest.TestCase):
                     contents.endswith("\n\n"),
                     "generated Python file must end with exactly one newline",
                 )
+
+    def test_first_commit_contract(self):
+        project = CREATE_PROJECT.create_project("sample-lib")
+        for file in project.rglob("*"):
+            if file.is_file() and file.stat().st_size:
+                self.assertTrue(file.read_bytes().endswith(b"\n"), file)
+        workflow = (project / ".github/workflows/ci.yml").read_text()
+        self.assertIn("uv sync --locked", workflow)
+        self.assertNotIn("codecov", workflow)
+        self.assertIn("ruff format --check", (project / "Makefile").read_text())
+        for target in ("make lint", "make typecheck"):
+            self.assertIn(target, workflow)
+            self.assertIn(target, (project / ".pre-commit-config.yaml").read_text())
 
     def test_hyphenated_name_keeps_existing_layout(self):
         project = CREATE_PROJECT.create_project("my-library")

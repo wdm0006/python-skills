@@ -34,7 +34,7 @@ For complete templates, see:
 
 ```toml
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -47,7 +47,7 @@ license = "MIT"  # SPDX expression
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0", "ruff>=0.1", "mypy>=1.0"]
+dev = ["pytest>=7.0", "ruff>=0.1", "mypy>=1.0", "pre-commit>=3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -58,13 +58,14 @@ where = ["src"]
 ```bash
 # Setup
 uv sync --extra dev
-pre-commit install
+# Commit uv.lock for reproducible tooling
+uv run pre-commit install
 
 # Daily workflow
-ruff check src tests        # Lint
-ruff format src tests       # Format
-pytest                      # Test
-mypy src                    # Type check
+uv run ruff check src tests # Lint
+uv run ruff format src tests # Format
+uv run pytest               # Test
+uv run mypy src tests       # Type check
 ```
 
 ## Keep local checks identical to CI

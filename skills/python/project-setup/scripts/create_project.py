@@ -17,6 +17,8 @@ from textwrap import dedent
 
 
 def _package_name(distribution_name: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?", distribution_name):
+        raise ValueError(f"{distribution_name!r} is not a valid Python package name")
     package_name = re.sub(r"[-_.]+", "_", distribution_name).lower()
     if not package_name.isidentifier() or keyword.iskeyword(package_name):
         raise ValueError(
@@ -33,7 +35,7 @@ def _toml_string(value: str) -> str:
 MIT_LICENSE = """\
 MIT License
 
-Copyright (c) {year}
+Copyright (c) {year} {author}
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -57,7 +59,7 @@ SOFTWARE.
 BSD_3_CLAUSE_LICENSE = """\
 BSD 3-Clause License
 
-Copyright (c) {year}
+Copyright (c) {year} {author}
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are met:
@@ -99,9 +101,10 @@ def create_project(
     package_name = _package_name(name)
     project_dir = Path(name)
 
-    if project_dir.exists():
+    if project_dir.exists() or project_dir.is_symlink():
         raise ValueError(f"Directory {name} already exists")
 
+    project_dir.mkdir()
     # Create directory structure
     dirs = [
         project_dir / "src" / package_name,
@@ -116,7 +119,7 @@ def create_project(
     # Create pyproject.toml
     pyproject = dedent(f'''
         [build-system]
-        requires = ["setuptools>=61.0", "wheel"]
+        requires = ["setuptools>=77.0.3"]
         build-backend = "setuptools.build_meta"
 
         [project]
@@ -149,10 +152,6 @@ def create_project(
             "pre-commit>=3.0",
         ]
 
-        [project.urls]
-        Homepage = {_toml_string(f"https://github.com/username/{name}")}
-        Repository = {_toml_string(f"https://github.com/username/{name}")}
-
         [tool.setuptools.packages.find]
         where = ["src"]
 
@@ -162,6 +161,7 @@ def create_project(
 
         [tool.ruff.lint]
         select = ["E", "W", "F", "I", "B", "C4", "UP"]
+        ignore = ["E501"]
 
         [tool.pytest.ini_options]
         testpaths = ["tests"]
@@ -177,7 +177,7 @@ def create_project(
         source = ["src/{package_name}"]
     ''').strip()
 
-    (project_dir / "pyproject.toml").write_text(pyproject)
+    (project_dir / "pyproject.toml").write_text(pyproject + "\n")
 
     # Create __init__.py
     init_py = dedent(f'''
@@ -198,7 +198,7 @@ def create_project(
         import {package_name}
 
 
-        def test_version():
+        def test_version() -> None:
             """Test version is defined."""
             assert {package_name}.__version__
     ''').strip()
@@ -235,12 +235,13 @@ def create_project(
 
         # Install in development mode
         uv sync --extra dev
+        # Commit uv.lock so all checks resolve the same tools.
 
         # Run tests
         uv run pytest
 
         # Run linting
-        uv run ruff check src tests
+        make lint
         ```
 
         ## License
@@ -248,13 +249,13 @@ def create_project(
         {license_id}
     ''').strip()
 
-    (project_dir / "README.md").write_text(readme)
+    (project_dir / "README.md").write_text(readme + "\n")
 
     # Create LICENSE (only for licenses we have a template for)
     license_template = LICENSE_TEMPLATES.get(license_id)
     if license_template is not None:
-        license_text = license_template.format(year=datetime.now().year).strip()
-        (project_dir / "LICENSE").write_text(license_text)
+        license_text = license_template.format(year=datetime.now().year, author=author).strip()
+        (project_dir / "LICENSE").write_text(license_text + "\n")
 
     # Create .gitignore
     gitignore = dedent('''
@@ -270,6 +271,10 @@ def create_project(
         # Virtual environments
         .venv/
         venv/
+
+        .env
+        .env.*
+        !.env.example
 
         # Testing
         .pytest_cache/
@@ -291,11 +296,11 @@ def create_project(
         .DS_Store
     ''').strip()
 
-    (project_dir / ".gitignore").write_text(gitignore)
+    (project_dir / ".gitignore").write_text(gitignore + "\n")
 
     # Create Makefile
-    makefile = dedent(f'''
-        .PHONY: help install dev test lint typecheck format clean
+    makefile = dedent('''
+        .PHONY: help dev test lint typecheck format clean
 
         help:
         \t@echo "Available commands:"
@@ -314,9 +319,10 @@ def create_project(
 
         lint:
         \tuv run ruff check src tests
+        \tuv run ruff format --check src tests
 
         typecheck:
-        \tuv run mypy src
+        \tuv run mypy src tests
 
         format:
         \tuv run ruff format src tests
@@ -326,10 +332,10 @@ def create_project(
         \trm -rf build dist *.egg-info
         \trm -rf .pytest_cache .mypy_cache .ruff_cache
         \trm -rf .coverage htmlcov
-        \tfind . -type d -name __pycache__ -exec rm -rf {{}} +
+        \tfind . -type d -name __pycache__ -exec rm -rf {} +
     ''').strip()
 
-    (project_dir / "Makefile").write_text(makefile)
+    (project_dir / "Makefile").write_text(makefile + "\n")
 
     # Create GitHub Actions CI
     ci_yaml = dedent('''
@@ -340,6 +346,9 @@ def create_project(
             branches: [main]
           pull_request:
             branches: [main]
+
+        permissions:
+          contents: read
 
         jobs:
           test:
@@ -352,29 +361,25 @@ def create_project(
               - uses: actions/checkout@v4
 
               - name: Install uv
-                uses: astral-sh/setup-uv@v5
+                uses: astral-sh/setup-uv@v6
 
               - name: Set up Python ${{ matrix.python-version }}
                 run: uv python install ${{ matrix.python-version }}
 
               - name: Install dependencies
-                run: uv sync --extra dev --python ${{ matrix.python-version }}
+                run: uv sync --locked --extra dev --python ${{ matrix.python-version }}
 
               - name: Lint
-                run: uv run ruff check src tests
+                run: make lint
 
               - name: Type check
-                run: uv run mypy src
+                run: make typecheck
 
               - name: Test
-                run: uv run pytest --cov-report=xml
-
-              - name: Upload coverage
-                if: matrix.python-version == '3.12'
-                uses: codecov/codecov-action@v4
+                run: uv run pytest --cov-report=term-missing
     ''').strip()
 
-    (project_dir / ".github" / "workflows" / "ci.yml").write_text(ci_yaml)
+    (project_dir / ".github" / "workflows" / "ci.yml").write_text(ci_yaml + "\n")
 
     # Create CHANGELOG
     changelog = dedent(f'''
@@ -393,34 +398,26 @@ def create_project(
         - Initial release
     ''').strip()
 
-    (project_dir / "CHANGELOG.md").write_text(changelog)
+    (project_dir / "CHANGELOG.md").write_text(changelog + "\n")
 
     # Create .pre-commit-config.yaml
-    pre_commit = dedent('''
-        repos:
-          - repo: https://github.com/pre-commit/pre-commit-hooks
-            rev: v4.5.0
-            hooks:
-              - id: trailing-whitespace
-              - id: end-of-file-fixer
-              - id: check-yaml
-              - id: check-added-large-files
-              - id: check-merge-conflict
-
-          - repo: https://github.com/astral-sh/ruff-pre-commit
-            rev: v0.1.9
-            hooks:
-              - id: ruff
-                args: [--fix]
-              - id: ruff-format
-
-          - repo: https://github.com/pre-commit/mirrors-mypy
-            rev: v1.8.0
-            hooks:
-              - id: mypy
-                additional_dependencies: []
-    ''').strip()
-
+    pre_commit = """\
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: Check lint and formatting
+        language: system
+        entry: make lint
+        pass_filenames: false
+        always_run: true
+      - id: types
+        name: Check annotations
+        language: system
+        entry: make typecheck
+        pass_filenames: false
+        always_run: true
+"""
     (project_dir / ".pre-commit-config.yaml").write_text(pre_commit)
 
     return project_dir
@@ -459,6 +456,7 @@ def main():
         print(f"  cd {args.name}")
         print("  git init")
         print("  uv sync --extra dev")
+        print("  git add uv.lock")
         print("  uv run pre-commit install")
         print("  uv run pytest")
     except ValueError as e:

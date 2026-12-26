@@ -3,52 +3,34 @@
 ## Standard Makefile
 
 ```makefile
-.PHONY: help install dev test lint format type-check clean build publish
+.PHONY: help dev test lint format typecheck clean build
 
 help:
-	@echo "Commands: dev test lint format type-check clean build publish"
+	@echo "Commands: dev test lint format typecheck clean build"
 
 dev:
-	uv sync --extra dev --extra docs
-	pre-commit install
+	uv sync --extra dev
+	uv run pre-commit install
 
 test:
-	pytest
+	uv run pytest
 
-# lint must stay read-only and mirror CI exactly — no --fix here (that belongs in
-# `format`). An auto-fixing lint target mutates files and exits 0, hiding real
-# violations that CI's read-only check then fails on.
 lint:
-	ruff check src tests
-	ruff format --check src tests   # formatting is NOT covered by ruff check
+	uv run ruff check src tests
+	uv run ruff format --check src tests
 
 format:
-	ruff format src tests
-	ruff check --fix src tests
+	uv run ruff check --fix src tests
+	uv run ruff format src tests
 
-type-check:
-	mypy src
+typecheck:
+	uv run mypy src tests
 
 clean:
-	rm -rf build dist *.egg-info .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov
-	find . -type d -name __pycache__ -exec rm -rf {} +
+	rm -rf build dist .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov
 
 build: clean
 	uv build
-
-publish: build
-	twine upload dist/*
-```
-
-## With uv (faster)
-
-```makefile
-dev:
-	uv pip install -e ".[dev,docs]"
-	pre-commit install
-
-install:
-	uv pip install .
 ```
 
 ## Additional Targets
@@ -56,18 +38,18 @@ install:
 ```makefile
 # Documentation
 docs:
-	cd docs && make html
+	uv run --extra docs sphinx-build -W -b html docs docs/_build/html
 
 docs-serve:
 	uv run python -m http.server --directory docs/_build/html
 
 # Coverage report
 coverage:
-	pytest --cov-report=html
+	uv run pytest --cov-report=html
 	open htmlcov/index.html
 
 # Security scanning
 security:
-	bandit -r src/
-	pip-audit
+	uvx bandit -r src/
+	uvx pip-audit .
 ```
