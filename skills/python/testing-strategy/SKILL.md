@@ -327,8 +327,10 @@ def _resolve_baseline(name: str) -> Path:
 
 Reverting A is caught by a `../../etc/passwd` test. Reverting B is caught *only*
 by a symlink placed inside the approved directory that points outside it — a test
-most suites don't have. If reverting one half leaves the suite green, you have a
-test gap, not a redundant check: write the test that pins it.
+most suites don't have. If reverting one half leaves the suite green, first
+construct a reachable input on which that half changes the result. If one exists,
+write the missing test; otherwise classify the mutation as equivalent rather than
+claiming a coverage gap (see the section below).
 
 **Test the original bug and a plausible wrong fix.** Restoring the old code
 proves the suite detects that implementation; it does not prove the fix handles
@@ -407,6 +409,23 @@ Common shapes: an early return whose fall-through already yields the same value
 (indexing an empty or missing mapping on a *read* returns the default); a
 `len(x) < n or` short-circuit that a safer idiom (`str.endswith`) makes redundant;
 a defensive init that only matters for one construction path.
+
+An earlier gate can make a later guard redundant. For example, after filtering
+scores to finite values, a dispersion calculation requires at least two samples:
+
+```python
+finite_scores = [score for score in scores if math.isfinite(score)]
+if len(finite_scores) >= 2:
+    spread = statistics.stdev(finite_scores)
+    if finite_scores:  # redundant: the enclosing gate already guarantees this
+        report_spread(spread)
+```
+
+Removing the inner check cannot change behavior on this path. Do not weaken the
+sample-size gate or bypass it in a fixture just to make that mutation observable.
+Instead, test the meaningful boundary: zero or one finite sample must not report
+measured dispersion, while two finite samples must. A surviving mutation of the
+inner check says nothing about coverage of that outer contract.
 
 - **Classify before writing.** Remove the line, and if the suite stays green, try to
   construct an input where the results differ. Can't? It's inert — delete it or
