@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "skill": "directing-cinematic-ui",
+  "positive_prompts": [
+    "Make the opening of our rail app cinematic and art-direct the arrival reveal.",
+    "Create a product story with a responsive composition and an interruptible transition."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Fix the inconsistent padding on our settings form.",
+      "expected_skill": "designing-interfaces"
+    },
+    {
+      "prompt": "Reproduce an existing clipping bug in Chromium at phone width.",
+      "expected_skill": "verifying-ui-with-playwright"
+    }
+  ],
+  "rubric": [
+    "Identifies the focal product detail and intended action before motion.",
+    "Shows a specific phone reframe and the reduced-motion path.",
+    "Provides rendered evidence for the selected states or identifies exactly which checks are blocked."
+  ]
+}

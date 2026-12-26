@@ -30,6 +30,16 @@ including UI, branch policy and release tooling. Bundles overlap. Check
 | Build an Apple app | `swift-apps` | Swift/Xcode build and CI guidance, TestFlight/App Store release guidance, plus git hygiene, Actions and UI design. | "Set up unsigned CI builds for my Xcode project." |
 | Build a browser extension | `browser-extensions` | Manifest V3 guidance, plus configuration, build artifacts, rendering, git hygiene, Actions and UI guidance. | "Review my service worker's message handling and chrome.storage usage." |
 
+For a launch page or a product story, install **cinematic-ui**. It includes
+the [art direction guide](skills/common/cinematic-ui/SKILL.md),
+[Playwright verification](skills/common/playwright/SKILL.md) and
+[Riff editing](skills/common/riff/SKILL.md). The last two are also standalone
+bundles. The existing ui-design bundle handles everyday interface design.
+
+Try “Use the product’s route map to explain overnight arrivals. Reframe it
+for phones, check the copy with local Riff rules, and inspect the opening,
+midpoint and reduced-motion state in Playwright.”
+
 #### Install commands
 
 <!-- install -->
@@ -37,6 +47,7 @@ including UI, branch policy and release tooling. Bundles overlap. Check
 /plugin install python-library-foundations@dev-skills
 /plugin install browser-extensions@dev-skills
 /plugin install calibrating-thresholds-and-baselines@dev-skills
+/plugin install cinematic-ui@dev-skills
 /plugin install deferring-heavy-dependencies@dev-skills
 /plugin install enforcing-branch-protection@dev-skills
 /plugin install go-projects@dev-skills
@@ -44,6 +55,7 @@ including UI, branch policy and release tooling. Bundles overlap. Check
 /plugin install merging-concurrent-branches@dev-skills
 /plugin install normalizing-text-for-measurement@dev-skills
 /plugin install permissioning-ci-workflows@dev-skills
+/plugin install playwright@dev-skills
 /plugin install python-library-complete@dev-skills
 /plugin install python-library-distribution@dev-skills
 /plugin install python-library-quality@dev-skills
@@ -53,6 +65,7 @@ including UI, branch policy and release tooling. Bundles overlap. Check
 /plugin install reporting-derived-metrics@dev-skills
 /plugin install reproducing-ci-locally@dev-skills
 /plugin install resumable-sync-jobs@dev-skills
+/plugin install riff@dev-skills
 /plugin install rust-crates@dev-skills
 /plugin install scala-projects@dev-skills
 /plugin install shipping-across-surfaces@dev-skills
@@ -160,6 +173,9 @@ project (or its parent for scaffolding). Use Python 3.11 or newer.
 | **building-accessible-interfaces** | Make UIs usable by keyboard, screen-reader, low-vision and motion-sensitive users — semantic elements before ARIA, a name for every control, visible `:focus-visible` rings and modal focus management, WCAG AA contrast measured with axe rather than eyeballed, reduced motion, 200% zoom and 44px touch targets, and an axe check in tests plus a manual keyboard pass for every UI change | — |
 | **designing-interaction-states** | Design the states screens actually spend their time in — first-run and filtered-empty states with one primary action, loading without flashes or endless spinners, forms that keep input and focus the first invalid field, error messages that say what happened and what to do, success feedback, undo over confirmation and specific danger-styled confirmations for irreversible actions, and consistent microcopy | — |
 | **designing-marketing-pages** | Design landing, pricing and comparison pages that explain the product fast and convert honestly — a plain-words headline and one primary CTA above the fold, real current product screenshots instead of stock art, specific proof and an objection-answering FAQ, pricing that shows the real price and limits, fair comparison pages, reading-tuned type and rhythm, fast responsive first loads, and no dark patterns | — |
+| **directing-cinematic-ui** | Compose a product story, choreograph transitions and verify the rendered result. | [Cinematic UI](https://github.com/akseolabs-seo/cinematic-ui) |
+| **verifying-ui-with-playwright** | Verify browser behavior and capture responsive, motion and reduced-motion frames. | [Playwright](https://playwright.dev/) |
+| **editing-prose-with-riff** | Review prose, preserve facts and compare revisions. | [Riff](https://github.com/scale-venture-partners/riff) |
 
 ## Plugin Bundles
 
@@ -167,6 +183,7 @@ project (or its parent for scaffolding). Use Python 3.11 or newer.
 - **python-library-foundations** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries`.
 - **browser-extensions** — `building-browser-extensions` + `wiring-application-config` + `shipping-build-artifacts` + `rendering-untrusted-content` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages`.
 - **calibrating-thresholds-and-baselines** — `calibrating-thresholds-and-baselines` + `reporting-derived-metrics`.
+- **cinematic-ui** — `directing-cinematic-ui` + `verifying-ui-with-playwright` + `editing-prose-with-riff`.
 - **deferring-heavy-dependencies** — `deferring-heavy-dependencies`.
 - **enforcing-branch-protection** — `enforcing-branch-protection`.
 - **go-projects** — `building-go-projects` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
@@ -174,7 +191,8 @@ project (or its parent for scaffolding). Use Python 3.11 or newer.
 - **merging-concurrent-branches** — `concurrent-branches` + `shipping-build-artifacts` + `reproducing-ci-locally` + `keeping-git-repos-clean`.
 - **normalizing-text-for-measurement** — `normalizing-text-for-measurement`.
 - **permissioning-ci-workflows** — `permissioning-ci-workflows`.
-- **python-library-complete** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries` + `auditing-python-security` + `designing-python-apis` + `documenting-python-libraries` + `packaging-python-libraries` + `managing-python-releases` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `building-python-clis` + `building-python-communities` + `reviewing-python-libraries` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `permissioning-ci-workflows` + `building-python-web-apps` + `building-python-mcp-servers` + `building-llm-backed-features` + `rendering-untrusted-content` + `running-resumable-sync-jobs` + `shipping-build-artifacts` + `reproducing-ci-locally` + `shipping-across-surfaces` + `reporting-derived-metrics` + `normalizing-text-for-measurement` + `verifying-external-behavior` + `wiring-application-config` + `concurrent-branches` + `guarding-destructive-operations` + `writing-defect-reports` + `calibrating-thresholds-and-baselines` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages` + `enforcing-branch-protection`.
+- **playwright** — `verifying-ui-with-playwright`.
+- **python-library-complete** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries` + `auditing-python-security` + `designing-python-apis` + `documenting-python-libraries` + `packaging-python-libraries` + `managing-python-releases` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `building-python-clis` + `building-python-communities` + `reviewing-python-libraries` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `permissioning-ci-workflows` + `building-python-web-apps` + `building-python-mcp-servers` + `building-llm-backed-features` + `rendering-untrusted-content` + `running-resumable-sync-jobs` + `shipping-build-artifacts` + `reproducing-ci-locally` + `shipping-across-surfaces` + `reporting-derived-metrics` + `normalizing-text-for-measurement` + `verifying-external-behavior` + `wiring-application-config` + `concurrent-branches` + `guarding-destructive-operations` + `writing-defect-reports` + `calibrating-thresholds-and-baselines` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages` + `enforcing-branch-protection` + `directing-cinematic-ui` + `verifying-ui-with-playwright` + `editing-prose-with-riff`.
 - **python-library-distribution** — `packaging-python-libraries` + `managing-python-releases` + `building-python-clis` + `shipping-build-artifacts`.
 - **python-library-quality** — `auditing-python-security` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `designing-python-apis` + `rendering-untrusted-content` + `verifying-external-behavior` + `guarding-destructive-operations` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
 - **python-llm-features** — `building-llm-backed-features` + `reporting-derived-metrics`.
@@ -183,6 +201,7 @@ project (or its parent for scaffolding). Use Python 3.11 or newer.
 - **reporting-derived-metrics** — `reporting-derived-metrics`.
 - **reproducing-ci-locally** — `reproducing-ci-locally`.
 - **resumable-sync-jobs** — `running-resumable-sync-jobs`.
+- **riff** — `editing-prose-with-riff`.
 - **rust-crates** — `building-rust-crates` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
 - **scala-projects** — `building-scala-projects` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
 - **shipping-across-surfaces** — `shipping-across-surfaces`.

@@ -29,3 +29,11 @@ bash tests/smoke_scaffold.sh
 
 In the PR describe the failing example, the new observable behavior, commands
 run, and anything requiring a real service or a separate platform to verify.
+
+## Creative workflow smoke test
+
+Run `uvx --from playwright==1.66.1 playwright install chromium` once if the
+matching browser is missing. Then run `python3 tests/smoke_creative.py`.
+It exercises the Playwright helper on a disposable loopback page and Riff
+on synthetic prose, including a deliberately changed number. The first run
+can download dependencies. No model key or external site is needed.

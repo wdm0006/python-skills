@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Opinionated, checklist-driven skills for professional software development across languages - Python libraries and web apps, Go projects, Swift/Apple apps, Rust crates, Scala projects, browser extensions, and UI design",
-    "version": "2.31.0"
+    "version": "2.32.0"
   },
   "plugins": [
     {
@@ -51,7 +51,10 @@
         "./skills/common/accessible-interfaces",
         "./skills/common/interaction-states",
         "./skills/common/marketing-pages",
-        "./skills/common/branch-protection"
+        "./skills/common/branch-protection",
+        "./skills/common/cinematic-ui",
+        "./skills/common/playwright",
+        "./skills/common/riff"
       ]
     },
     {
@@ -353,6 +356,35 @@
         "./skills/scala/projects",
         "./skills/common/git-hygiene",
         "./skills/common/github-actions"
+      ]
+    },
+    {
+      "name": "cinematic-ui",
+      "description": "Direct an original visual story, refine the copy with Riff and verify the result in Playwright at phone and desktop sizes.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/cinematic-ui",
+        "./skills/common/playwright",
+        "./skills/common/riff"
+      ]
+    },
+    {
+      "name": "playwright",
+      "description": "Reproduce browser issues and verify flows, screenshots, responsive layout and motion using Playwright.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/playwright"
+      ]
+    },
+    {
+      "name": "riff",
+      "description": "Review and edit prose with Riff, preserving claims and checking the final diff.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/riff"
       ]
     }
   ]
