@@ -11,6 +11,8 @@
 
 Each skill is a Markdown guide you can read before installing. Pick one for **Codex, Cursor or GitHub Copilot**, or install a bundle in **Claude Code**.
 
+[Install a bundle for Codex, Cursor or Copilot](BUNDLES.md) · [Choose a bundle](CATALOG.md#choose-a-bundle)
+
 ## Quick start
 
 Start a Python library with a `src/` layout, pytest, Ruff and GitHub Actions.
@@ -108,6 +110,9 @@ Browse [Python](CATALOG.md#python), [Go](CATALOG.md#go), [Swift](CATALOG.md#swif
 Use the linked skill names in the [full catalog](CATALOG.md#available-skills) with `--skill`.
 
 ## Plugin Bundles
+
+For Codex, Cursor and Copilot, [copy a single install command](BUNDLES.md).
+For Claude Code, use the marketplace commands below.
 
 [Compare Claude Code bundles](CATALOG.md#plugin-bundles) before installing several.
 For example, `cinematic-ui` already includes Playwright and Riff guidance.

@@ -36,7 +36,7 @@ bash tests/smoke_scaffold.sh
    or failure. Use synthetic data and a temporary directory for tests.
 4. Update the appropriate skill table in CATALOG.md and membership in
    .claude-plugin/marketplace.json. Run `python3 tools/catalog.py` and commit
-   the generated README counts, install commands and bundle lists. Verify with `python3 tools/catalog.py --check`.
+   the generated README counts, install commands, bundle lists and BUNDLES.md. Verify with `python3 tools/catalog.py --check`.
 5. With Claude Code installed, run `python3 tools/catalog.py --check --install`
    to validate the marketplace and compare the installed inventory for each
    bundle in a temporary configuration. This does not invoke a model.
