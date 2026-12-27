@@ -6,7 +6,7 @@
 **Give your coding agent a workflow you can inspect.** Build a Python wheel and verify what users install. Trace a suspicious chart back to its source rows. Check where keyboard focus goes when a menu closes.
 
 <!-- overview -->
-**[Browse 47 skills](CATALOG.md#available-skills)** · [Compare 33 Claude Code bundles](CATALOG.md#plugin-bundles) · [Quick start](#quick-start) · [MIT license](LICENSE)
+**[Browse 48 skills](CATALOG.md#available-skills)** · [Compare 34 Claude Code bundles](CATALOG.md#plugin-bundles) · [Quick start](#quick-start) · [MIT license](LICENSE)
 <!-- /overview -->
 
 Each skill is a Markdown guide you can read before installing. Pick one for **Codex, Cursor or GitHub Copilot**, or install a bundle in **Claude Code**.
@@ -132,6 +132,7 @@ After adding the marketplace, pick a command to run in Claude Code.
 /plugin install normalizing-text-for-measurement@dev-skills
 /plugin install permissioning-ci-workflows@dev-skills
 /plugin install playwright@dev-skills
+/plugin install postgresql@dev-skills
 /plugin install python-library-complete@dev-skills
 /plugin install python-library-distribution@dev-skills
 /plugin install python-library-quality@dev-skills
