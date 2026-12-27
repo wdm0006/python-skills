@@ -1,0 +1,15 @@
+# Keep this list in sync with the Python we maintain. Evaluation inputs
+# under evals/fixtures/*/files intentionally include broken examples.
+include = [
+    "skills/**/scripts/**/*.py",
+    "tests/**/*.py",
+    "tools/**/*.py",
+    "evals/trial.py",
+    "evals/fixtures/materialize.py",
+]
+# Stop traversal before Ruff discovers a nested fixture configuration.
+extend-exclude = ["evals/fixtures/*/files"]
+target-version = "py311"
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
