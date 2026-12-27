@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Dev Skills for Claude Code. Build Python libraries, ship Go, Swift, Rust and Scala projects, check data and design interfaces with Playwright and Riff.",
-    "version": "2.32.0"
+    "version": "2.33.0"
   },
   "plugins": [
     {

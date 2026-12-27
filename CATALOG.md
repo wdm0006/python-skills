@@ -15,6 +15,13 @@ Code users can install the bundle by name from the [marketplace](README.md#plugi
 | Ship a wheel or CLI | `python-library-distribution` | Packaging and release checks |
 | Design everyday screens | `ui-design` | Layout, states, accessibility and copy |
 | Build a product reveal | `cinematic-ui` | Art direction, Riff and Playwright |
+| Develop features for a classifier | `python-ml` | Split strategy and estimator compatibility |
+| Review a PostgreSQL change | `postgresql` | Locks, indexes and reconciliation |
+| Investigate an error spike | `production-debugging` | Sentry, logs and traces |
+| Explain a release | `technical-writing` | Tutorials, posts and migration notes |
+| Present trustworthy data | `data-visualization` | Chart selection, scales and accessibility |
+| Explore a repository | `codebase-archaeology` | Entry points, revisions and design records |
+| Inspect a saved agent-qa run | `agent-qa-testing` | Selected tests, healing and memory |
 | Maintain multiple Python projects | `python-library-complete` | All Python and shared skills, including UI and operations |
 
 ## Installation

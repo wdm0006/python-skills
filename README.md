@@ -9,9 +9,9 @@
 **[Browse 53 skills](CATALOG.md#available-skills)** · [Compare 39 Claude Code bundles](CATALOG.md#plugin-bundles) · [Quick start](#quick-start) · [MIT license](LICENSE)
 <!-- /overview -->
 
-Each skill is a Markdown guide you can read before installing. Pick one for **Codex, Cursor or GitHub Copilot**, or install a bundle in **Claude Code**.
+Each skill is a Markdown guide you can read before installing. Install a bundle for **Claude Code, Codex, Cursor or GitHub Copilot**. You can also pick individual skills with the skills CLI.
 
-[Install a bundle for Codex, Cursor or Copilot](BUNDLES.md) · [Choose a bundle](CATALOG.md#choose-a-bundle)
+[Workflow recipes](RECIPES.md) · [Install a bundle for Codex, Cursor or Copilot](BUNDLES.md) · [Choose a bundle](CATALOG.md#choose-a-bundle)
 
 ## Quick start
 
@@ -70,6 +70,8 @@ claude plugin install cinematic-ui@dev-skills
 
 **Would you publish an 80% on-time delivery rate?** In this [five-order example](evals/fixtures/duplicate-region/files), the North region appears twice in the lookup table. The join counts an on-time delivery twice.
 
+![North order 001 appears twice after the join. Removing the duplicate brings the on-time rate from 80% to 75%.](docs/showcase/delivery.svg)
+
 | What you count | On time | Completed | Rate |
 |---|---:|---:|---:|
 | Rows after the join | 4 | 5 | 80% |
@@ -97,6 +99,9 @@ Give your agent [orders.csv](evals/fixtures/duplicate-region/files/orders.csv), 
 
 | I want to… | Claude Code bundle | Open the guide |
 |---|---|---|
+| Check a suspicious model score | `python-ml` | [Prevent validation leakage](skills/python/building-sklearn-pipelines/SKILL.md) |
+| Migrate a database | `postgresql` | [Rehearse a backfill](skills/common/migrating-postgresql/SKILL.md) |
+| Investigate an outage | `production-debugging` | [Compare failures before and after a rollout](RECIPES.md#check-whether-a-release-caused-an-incident) |
 | Ship a Python release | `python-library-distribution` | [Build a wheel and publish to PyPI](skills/python/packaging/SKILL.md) |
 | Deploy a web app | `python-web-app` | [Review a Terraform database change](skills/python/web-app-architecture/TERRAFORM.md) |
 | Build an MCP server | `python-mcp-servers` | [Wrap a CLI and handle tool failures](skills/python/mcp-servers/SKILL.md) |
