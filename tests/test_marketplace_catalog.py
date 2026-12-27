@@ -59,7 +59,7 @@ class MarketplaceCatalogTests(unittest.TestCase):
         bundles = {plugin["name"] for plugin in self.manifest["plugins"]}
         skills = {read_frontmatter_name(path) for path in (ROOT / "skills").glob("*/*/SKILL.md")}
         pages = self.readme + "\n" + self.catalog
-        commands = re.findall(r"^npx skills@\S+ add wdm0006/python-skills .*--skill (.+)$", pages, re.M)
+        commands = re.findall(r"^npx skills@\S+ add wdm0006/dev-skills .*--skill (.+)$", pages, re.M)
         self.assertTrue(commands)
         for names in commands:
             self.assertEqual(set(names.split()) - skills, set())

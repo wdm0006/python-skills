@@ -56,7 +56,7 @@ uvx twine upload dist/*                         # Production (uses a PyPI token)
 
 Publishing is automated by the canonical tag-triggered release workflow in the
 `managing-python-releases` skill — one pipeline builds with `uv` and publishes via
-trusted publishing. See **[managing-python-releases / AUTOMATION.md](https://github.com/wdm0006/python-skills/blob/main/skills/python/release-management/AUTOMATION.md)**;
+trusted publishing. See **[managing-python-releases / AUTOMATION.md](https://github.com/wdm0006/dev-skills/blob/main/skills/python/release-management/AUTOMATION.md)**;
 don't maintain a second copy here.
 
 ## Dependency Best Practices
@@ -113,7 +113,7 @@ uvx twine check dist/*
 ```
 
 For detailed templates, see:
-- **[setting-up-python-libraries / PYPROJECT.md](https://github.com/wdm0006/python-skills/blob/main/skills/python/project-setup/PYPROJECT.md)** - Complete annotated pyproject.toml (canonical)
+- **[setting-up-python-libraries / PYPROJECT.md](https://github.com/wdm0006/dev-skills/blob/main/skills/python/project-setup/PYPROJECT.md)** - Complete annotated pyproject.toml (canonical)
 - **[CONDA.md](CONDA.md)** - Conda / conda-forge packaging guide
 
 ## Verify the Built Artifact (a green build is not a correct wheel)

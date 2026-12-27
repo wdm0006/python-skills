@@ -10,7 +10,7 @@ The model is a non-deterministic dependency whose *inputs are spread across your
 codebase* and whose *outputs get presented to users as facts*. This skill covers
 the failure modes that recur in that gap. (Building a server that exposes tools
 **to** a model is the other direction — see
-**[building-python-mcp-servers](https://github.com/wdm0006/python-skills/blob/main/skills/python/mcp-servers/SKILL.md)**.)
+**[building-python-mcp-servers](https://github.com/wdm0006/dev-skills/blob/main/skills/python/mcp-servers/SKILL.md)**.)
 
 ## Every string the model reads is prompt surface
 
@@ -62,7 +62,7 @@ def fit_context(text: str, *, max_tokens: int) -> str:
   across languages.
 - **If a limit is expressed in bytes, truncate on a character boundary**, never
   by slicing an encoded buffer — the same rule as any other bounded text
-  (**[building-go-projects](https://github.com/wdm0006/python-skills/blob/main/skills/go/projects/SKILL.md)** has the
+  (**[building-go-projects](https://github.com/wdm0006/dev-skills/blob/main/skills/go/projects/SKILL.md)** has the
   UTF-8-safe version).
 - **Apply the limiter at the boundary**, so a new call site inherits it instead
   of re-deciding. A per-call-site `[:N]` is how the two paths diverge again.

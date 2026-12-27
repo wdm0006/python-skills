@@ -11,8 +11,8 @@ List the available skills, then install the ones you want. This example installs
 cinematic UI, browser verification and prose editing for Codex.
 
 ```bash
-npx skills@1.12.2 add wdm0006/python-skills --list
-npx skills@1.12.2 add wdm0006/python-skills -a codex --skill directing-cinematic-ui verifying-ui-with-playwright editing-prose-with-riff
+npx skills@1.12.2 add wdm0006/dev-skills --list
+npx skills@1.12.2 add wdm0006/dev-skills -a codex --skill directing-cinematic-ui verifying-ui-with-playwright editing-prose-with-riff
 ```
 
 Replace `codex` with `cursor` or `github-copilot` as needed. Use the **skill names**
@@ -29,7 +29,7 @@ Run these commands in your shell to start with Python project setup, code qualit
 For a different workflow, replace `python-library-foundations` with a **bundle ID** from the [bundle list](#plugin-bundles).
 
 ```bash
-claude plugin marketplace add wdm0006/python-skills
+claude plugin marketplace add wdm0006/dev-skills
 claude plugin install python-library-foundations@dev-skills
 ```
 
@@ -41,7 +41,7 @@ installing several. The `python-library-complete` bundle includes every Python a
 <summary>Local development and helper scripts</summary>
 
 For a local Claude Code marketplace, run
-`claude plugin marketplace add /absolute/path/to/python-skills` and install
+`claude plugin marketplace add /absolute/path/to/dev-skills` and install
 a bundle. Keep the source tree intact. Some languages share folder names.
 
 Commands like `python scripts/...` refer to files inside the installed skill.

@@ -9,8 +9,8 @@ A report is a claim, and it is read by people who will not re-derive it. The cos
 of an overstated one is not embarrassment — it is a maintainer spending an
 afternoon on a premise that does not hold, or a "fix" landing for a failure mode
 that never occurred. The techniques for *finding* a defect live in
-[verifying-external-behavior](https://github.com/wdm0006/python-skills/blob/main/skills/common/verifying-external-behavior/SKILL.md) and
-[testing-python-libraries](https://github.com/wdm0006/python-skills/blob/main/skills/python/testing-strategy/SKILL.md). This skill is
+[verifying-external-behavior](https://github.com/wdm0006/dev-skills/blob/main/skills/common/verifying-external-behavior/SKILL.md) and
+[testing-python-libraries](https://github.com/wdm0006/dev-skills/blob/main/skills/python/testing-strategy/SKILL.md). This skill is
 about the step between finding one and publishing it.
 
 The rule underneath all of it: **publish the claim you actually measured, at the
@@ -26,7 +26,7 @@ into a scoring path, and write the report as *"short inputs are wrongly flagged.
 Then you run real short inputs through the public entry point and the flag never
 sets — a downstream threshold absorbs the degenerate value, and the only visible
 effect is noise in a secondary per-feature list. The internal oddity is worth
-fixing (see [reporting-derived-metrics](https://github.com/wdm0006/python-skills/blob/main/skills/common/derived-metrics/SKILL.md)); the
+fixing (see [reporting-derived-metrics](https://github.com/wdm0006/dev-skills/blob/main/skills/common/derived-metrics/SKILL.md)); the
 headline was false, and a reviewer who tests it will say so.
 
 **Before writing the title, run the reproduction at the outermost layer the title
@@ -53,7 +53,7 @@ returns the same value on the missing case; a condition a preceding gate already
 implies. This is dead code, and "dead code" is the accurate report. Filing it as a
 correctness bug, or naming a test as though it exercises that branch, misleads
 everyone downstream — see
-[testing-python-libraries](https://github.com/wdm0006/python-skills/blob/main/skills/python/testing-strategy/SKILL.md) for confirming
+[testing-python-libraries](https://github.com/wdm0006/dev-skills/blob/main/skills/python/testing-strategy/SKILL.md) for confirming
 liveness by deleting the line and watching the suite.
 
 **A guard whose pattern only matches your fixture.** A validity check written
@@ -87,9 +87,9 @@ The same discipline applies to numbers you are *quoting*. Figures in an older
 issue may not reproduce, because a dependency the value depends on is unpinned
 and the installed version has changed. Re-measure before restating, and record it
 with the command, output, and date — see
-[verifying-external-behavior](https://github.com/wdm0006/python-skills/blob/main/skills/common/verifying-external-behavior/SKILL.md) for why an
+[verifying-external-behavior](https://github.com/wdm0006/dev-skills/blob/main/skills/common/verifying-external-behavior/SKILL.md) for why an
 undated measurement cannot be re-checked, and
-[shipping-across-surfaces](https://github.com/wdm0006/python-skills/blob/main/skills/common/cross-surface-changes/SKILL.md) for choosing between
+[shipping-across-surfaces](https://github.com/wdm0006/dev-skills/blob/main/skills/common/cross-surface-changes/SKILL.md) for choosing between
 two records that cover the same fact.
 
 **Quote the protocol next to the figure**, not only in whatever artifact produced
@@ -157,13 +157,13 @@ the report look padded.
 State which test each mutation trips, and which assertion inside it — a guard
 often turns out to be load-bearing at a different layer than the report assumed,
 and the assertion name is what reveals it. See
-[reporting-derived-metrics](https://github.com/wdm0006/python-skills/blob/main/skills/common/derived-metrics/SKILL.md) for a worked example of
+[reporting-derived-metrics](https://github.com/wdm0006/dev-skills/blob/main/skills/common/derived-metrics/SKILL.md) for a worked example of
 reading that signal.
 
 ## A red gate is not an aside
 
 Whether a red check is pre-existing is answered by running it on the base commit
-— see [reproducing-ci-locally](https://github.com/wdm0006/python-skills/blob/main/skills/common/reproducing-ci-locally/SKILL.md). What belongs
+— see [reproducing-ci-locally](https://github.com/wdm0006/dev-skills/blob/main/skills/common/reproducing-ci-locally/SKILL.md). What belongs
 here is where that answer goes in the write-up. A red check is never a
 parenthetical under a "done" claim: give it its own statement naming what is red,
 what makes it red, and whether you fixed it. And **confirm green after the run
@@ -171,7 +171,7 @@ finishes** rather than writing "should be green" — a prediction stated as an
 outcome is the same defect as an overstated headline, one artifact over.
 
 For a proposed fix, rerun the original reproduction and [verify the tested
-revision](https://github.com/wdm0006/python-skills/blob/main/skills/common/concurrent-branches/DELIVERY.md) before reporting delivery.
+revision](https://github.com/wdm0006/dev-skills/blob/main/skills/common/concurrent-branches/DELIVERY.md) before reporting delivery.
 
 ## Withdraw published claims where you published them
 

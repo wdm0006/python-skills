@@ -1,7 +1,7 @@
 # Contributing
 
 A useful first contribution is one example of a task an agent gets wrong.
-[Report a problem or suggest a workflow](https://github.com/wdm0006/python-skills/issues/new/choose)
+[Report a problem or suggest a workflow](https://github.com/wdm0006/dev-skills/issues/new/choose)
 with a short prompt and the result you expected. For security concerns,
 use the [private reporting process](SECURITY.md).
 

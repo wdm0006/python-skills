@@ -15,7 +15,7 @@ Both fail in the same shape — every build, lint, and test step green, one
 trailing step red — which is why they get re-run instead of fixed.
 
 For the cost side of workflows (triggers, concurrency, caching, matrix), see
-**[running-github-actions-efficiently](https://github.com/wdm0006/python-skills/blob/main/skills/common/github-actions/SKILL.md)**. This skill
+**[running-github-actions-efficiently](https://github.com/wdm0006/dev-skills/blob/main/skills/common/github-actions/SKILL.md)**. This skill
 is about what a workflow is *allowed* to do.
 
 ## Declare permissions; never inherit them
@@ -89,7 +89,7 @@ Any red check whose step is event-conditioned is not verified by pushing a
 commit. Re-verify it on the event that runs it: a fresh PR, a `workflow_dispatch`
 path, or a temporary condition change reverted in the same PR. A green run that
 skipped the step under test is the same defect as a test that never asserted —
-see **[writing-defect-reports](https://github.com/wdm0006/python-skills/blob/main/skills/common/defect-reports/SKILL.md)** on not filing a red
+see **[writing-defect-reports](https://github.com/wdm0006/dev-skills/blob/main/skills/common/defect-reports/SKILL.md)** on not filing a red
 gate as an aside.
 
 ## A fork pull request has a read-only token and no secrets
@@ -161,7 +161,7 @@ needs the network at all.
   that the consumer commits and validates against — the consumer's check then
   needs no token, runs on forks, and states which upstream version it was
   checked against. See
-  **[shipping-across-surfaces](https://github.com/wdm0006/python-skills/blob/main/skills/common/cross-surface-changes/SKILL.md)** on never
+  **[shipping-across-surfaces](https://github.com/wdm0006/dev-skills/blob/main/skills/common/cross-surface-changes/SKILL.md)** on never
   hand-maintaining a snapshot of a surface you don't own.
 - **Never hand-maintain the allowlist instead.** Copying another system's valid
   values into a constant in this repo removes the token and keeps the coupling,
