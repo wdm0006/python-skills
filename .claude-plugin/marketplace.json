@@ -60,7 +60,8 @@
         "./skills/common/diagnosing-production-incidents",
         "./skills/common/writing-technical-guides",
         "./skills/common/designing-data-visualizations",
-        "./skills/common/tracing-codebase-history"
+        "./skills/common/tracing-codebase-history",
+        "./skills/common/agent-qa-testing"
       ]
     },
     {
@@ -445,6 +446,15 @@
       "strict": false,
       "skills": [
         "./skills/common/tracing-codebase-history"
+      ]
+    },
+    {
+      "name": "agent-qa-testing",
+      "description": "Inspect selected agent-qa runs, healed results and recorded memory without changing test scope.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/agent-qa-testing"
       ]
     }
   ]

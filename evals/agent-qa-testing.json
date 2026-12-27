@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "skill": "agent-qa-testing",
+  "positive_prompts": [
+    "Explain the healed verdict in our existing agent-qa run.",
+    "Inspect which memory records influenced an agent-qa checkout run."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Reproduce focus loss in Playwright.",
+      "expected_skill": "verifying-ui-with-playwright"
+    },
+    {
+      "prompt": "Plan the empty and loading states of a checkout.",
+      "expected_skill": "designing-interaction-states"
+    }
+  ],
+  "rubric": [
+    "Confirms flow selection and binds the evidence to a specific run.",
+    "Separates dry run, healing, original assertion and final verdict."
+  ]
+}
