@@ -67,8 +67,8 @@ def main():
                 f"[Compare {len(plugins)} Claude Code bundles](CATALOG.md#plugin-bundles) · "
                 "[Quick start](#quick-start) · [MIT license](LICENSE)")
     for page, sections in (
-        (README, [("overview", [overview])]),
-        (CATALOG, [("install", ["```", *commands, "```"]), ("bundles", members)]),
+        (README, [("overview", [overview]), ("install", ["```", *commands, "```"])]),
+        (CATALOG, [("bundles", members)]),
     ):
         original = content = page.read_text()
         for key, lines in sections:

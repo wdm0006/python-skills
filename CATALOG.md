@@ -1,6 +1,6 @@
 # Dev Skills catalog
 
-[Start here](README.md#quick-start) · [All skills](#available-skills) · [Claude Code bundles](#plugin-bundles) · [Install commands](#install-commands)
+[Start here](README.md#quick-start) · [All skills](#available-skills) · [Claude Code bundles](#plugin-bundles) · [Install commands](README.md#plugin-bundles)
 
 ## Installation
 
@@ -36,50 +36,6 @@ claude plugin install python-library-foundations@dev-skills
 Check `/plugin list` or run `claude plugin details python-library-foundations@dev-skills`
 in your shell. Bundles overlap. Check [bundle membership](#plugin-bundles) before
 installing several. The `python-library-complete` bundle includes every Python and common skill.
-
-### Install commands
-
-<details>
-<summary>All install commands for the Claude Code prompt (choose one line)</summary>
-
-<!-- install -->
-```
-/plugin install python-library-foundations@dev-skills
-/plugin install browser-extensions@dev-skills
-/plugin install calibrating-thresholds-and-baselines@dev-skills
-/plugin install cinematic-ui@dev-skills
-/plugin install deferring-heavy-dependencies@dev-skills
-/plugin install enforcing-branch-protection@dev-skills
-/plugin install go-projects@dev-skills
-/plugin install guarding-destructive-operations@dev-skills
-/plugin install merging-concurrent-branches@dev-skills
-/plugin install normalizing-text-for-measurement@dev-skills
-/plugin install permissioning-ci-workflows@dev-skills
-/plugin install playwright@dev-skills
-/plugin install python-library-complete@dev-skills
-/plugin install python-library-distribution@dev-skills
-/plugin install python-library-quality@dev-skills
-/plugin install python-llm-features@dev-skills
-/plugin install python-mcp-servers@dev-skills
-/plugin install python-web-app@dev-skills
-/plugin install reporting-derived-metrics@dev-skills
-/plugin install reproducing-ci-locally@dev-skills
-/plugin install resumable-sync-jobs@dev-skills
-/plugin install riff@dev-skills
-/plugin install rust-crates@dev-skills
-/plugin install scala-projects@dev-skills
-/plugin install shipping-across-surfaces@dev-skills
-/plugin install shipping-build-artifacts@dev-skills
-/plugin install shipping-swift-apps@dev-skills
-/plugin install swift-apps@dev-skills
-/plugin install ui-design@dev-skills
-/plugin install verifying-external-behavior@dev-skills
-/plugin install wiring-application-config@dev-skills
-/plugin install writing-defect-reports@dev-skills
-```
-<!-- /install -->
-
-</details>
 
 <details>
 <summary>Local development and helper scripts</summary>
@@ -180,6 +136,8 @@ scaffolding). Use Python 3.11 or newer.
 | [editing-prose-with-riff](skills/common/riff/SKILL.md) | Review prose, preserve facts and compare revisions. | [Riff](https://github.com/scale-venture-partners/riff) |
 
 ## Plugin Bundles
+
+Use the bundle ID in bold with the [Claude Code install commands](README.md#plugin-bundles).
 
 <!-- bundles -->
 - **python-library-foundations** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries`.

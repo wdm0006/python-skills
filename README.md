@@ -83,6 +83,50 @@ Use the linked skill names in the [full catalog](CATALOG.md#available-skills) wi
 For example, `cinematic-ui` already includes Playwright and Riff guidance.
 Browser binaries and lint tools are separate prerequisites.
 
+<details>
+<summary>All install commands for the Claude Code prompt (choose one line)</summary>
+
+After adding the marketplace, pick a command to run in Claude Code.
+
+<!-- install -->
+```
+/plugin install python-library-foundations@dev-skills
+/plugin install browser-extensions@dev-skills
+/plugin install calibrating-thresholds-and-baselines@dev-skills
+/plugin install cinematic-ui@dev-skills
+/plugin install deferring-heavy-dependencies@dev-skills
+/plugin install enforcing-branch-protection@dev-skills
+/plugin install go-projects@dev-skills
+/plugin install guarding-destructive-operations@dev-skills
+/plugin install merging-concurrent-branches@dev-skills
+/plugin install normalizing-text-for-measurement@dev-skills
+/plugin install permissioning-ci-workflows@dev-skills
+/plugin install playwright@dev-skills
+/plugin install python-library-complete@dev-skills
+/plugin install python-library-distribution@dev-skills
+/plugin install python-library-quality@dev-skills
+/plugin install python-llm-features@dev-skills
+/plugin install python-mcp-servers@dev-skills
+/plugin install python-web-app@dev-skills
+/plugin install reporting-derived-metrics@dev-skills
+/plugin install reproducing-ci-locally@dev-skills
+/plugin install resumable-sync-jobs@dev-skills
+/plugin install riff@dev-skills
+/plugin install rust-crates@dev-skills
+/plugin install scala-projects@dev-skills
+/plugin install shipping-across-surfaces@dev-skills
+/plugin install shipping-build-artifacts@dev-skills
+/plugin install shipping-swift-apps@dev-skills
+/plugin install swift-apps@dev-skills
+/plugin install ui-design@dev-skills
+/plugin install verifying-external-behavior@dev-skills
+/plugin install wiring-application-config@dev-skills
+/plugin install writing-defect-reports@dev-skills
+```
+<!-- /install -->
+
+</details>
+
 ## Contributing
 
 Found a case a skill misses? [Open an issue](https://github.com/wdm0006/python-skills/issues/new/choose) with a small, anonymized example or [contribute a fix](CONTRIBUTING.md).

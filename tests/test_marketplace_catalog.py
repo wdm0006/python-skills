@@ -47,8 +47,8 @@ class MarketplaceCatalogTests(unittest.TestCase):
         cls.readme = (ROOT / "README.md").read_text()
         cls.catalog = (ROOT / "CATALOG.md").read_text()
 
-    def test_catalog_install_commands_match_declared_bundles_and_marketplace(self):
-        commands = re.findall(r"^/plugin install ([^@\s]+)@([^\s]+)$", self.catalog, re.MULTILINE)
+    def test_readme_install_commands_match_declared_bundles_and_marketplace(self):
+        commands = re.findall(r"^/plugin install ([^@\s]+)@([^\s]+)$", self.readme, re.MULTILINE)
         declared_bundles = {plugin["name"] for plugin in self.manifest["plugins"]}
 
         self.assertEqual({bundle for bundle, _ in commands}, declared_bundles)
