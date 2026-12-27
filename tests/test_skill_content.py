@@ -131,7 +131,7 @@ class SkillContentTests(unittest.TestCase):
 
     def test_skills_can_be_installed_individually(self):
         # Installers may copy only one skill and rename its directory.
-        prefix = "https://github.com/wdm0006/python-skills/blob/main/"
+        prefix = "https://github.com/wdm0006/dev-skills/blob/main/"
         for skill in self.skill_files():
             for page in skill.parent.rglob("*.md"):
                 with self.subTest(page=page.relative_to(ROOT)):

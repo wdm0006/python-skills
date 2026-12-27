@@ -125,7 +125,7 @@ def test_invalid_raises():
 For detailed patterns, see:
 - **[FIXTURES.md](FIXTURES.md)** - Advanced fixture patterns
 - **[HYPOTHESIS.md](HYPOTHESIS.md)** - Property-based testing
-- **[setting-up-python-libraries / CI.md](https://github.com/wdm0006/python-skills/blob/main/skills/python/project-setup/CI.md)** - CI/CD test configuration
+- **[setting-up-python-libraries / CI.md](https://github.com/wdm0006/dev-skills/blob/main/skills/python/project-setup/CI.md)** - CI/CD test configuration
 
 ## Test Principles
 

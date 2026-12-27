@@ -1,7 +1,7 @@
 # ![Dev Skills — Workflows for coding agents](docs/dev-skills.svg)
 
-[![CI](https://github.com/wdm0006/python-skills/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wdm0006/python-skills/actions/workflows/ci.yml)
-[![Example contracts](https://github.com/wdm0006/python-skills/actions/workflows/examples.yml/badge.svg?branch=main)](https://github.com/wdm0006/python-skills/actions/workflows/examples.yml)
+[![CI](https://github.com/wdm0006/dev-skills/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wdm0006/dev-skills/actions/workflows/ci.yml)
+[![Example contracts](https://github.com/wdm0006/dev-skills/actions/workflows/examples.yml/badge.svg?branch=main)](https://github.com/wdm0006/dev-skills/actions/workflows/examples.yml)
 
 **Give your coding agent a workflow you can inspect.** Build a Python wheel and verify what users install. Trace a suspicious chart back to its source rows. Check where keyboard focus goes when a menu closes.
 
@@ -20,13 +20,13 @@ Choose the command for your agent, then try the prompt below in a fresh session.
 Replace `codex` with `cursor` or `github-copilot` as needed.
 
 ```bash
-npx skills@1.12.2 add wdm0006/python-skills -a codex --skill setting-up-python-libraries
+npx skills@1.12.2 add wdm0006/dev-skills -a codex --skill setting-up-python-libraries
 ```
 
 **Claude Code** · Add the marketplace once, then install the Python foundations bundle.
 
 ```bash
-claude plugin marketplace add wdm0006/python-skills
+claude plugin marketplace add wdm0006/dev-skills
 claude plugin install python-library-foundations@dev-skills
 ```
 
@@ -51,7 +51,7 @@ One order is still pending. The [data review guide](skills/common/derived-metric
 Install the skill in your project with the [skills CLI](https://github.com/vercel-labs/skills).
 
 ```bash
-npx skills@1.12.2 add wdm0006/python-skills -a codex --skill reporting-derived-metrics
+npx skills@1.12.2 add wdm0006/dev-skills -a codex --skill reporting-derived-metrics
 ```
 
 Or use `claude plugin install reporting-derived-metrics@dev-skills` after adding the marketplace.
@@ -129,6 +129,6 @@ After adding the marketplace, pick a command to run in Claude Code.
 
 ## Contributing
 
-Found a case a skill misses? [Open an issue](https://github.com/wdm0006/python-skills/issues/new/choose) with a small, anonymized example or [contribute a fix](CONTRIBUTING.md).
+Found a case a skill misses? [Open an issue](https://github.com/wdm0006/dev-skills/issues/new/choose) with a small, anonymized example or [contribute a fix](CONTRIBUTING.md).
 
 Dev Skills grew out of Will McGinnis’s [Python library development guide](https://mcginniscommawill.com/guides/python-library-development/). Released under the [MIT License](LICENSE).

@@ -1,6 +1,6 @@
 # Reporting a security issue
 
-[Send a private vulnerability report on GitHub](https://github.com/wdm0006/python-skills/security/advisories/new)
+[Send a private vulnerability report on GitHub](https://github.com/wdm0006/dev-skills/security/advisories/new)
 if a skill, helper script, generated project or workflow could expose data,
 run unintended commands or grant access beyond the requested task.
 
@@ -11,7 +11,7 @@ credentials, private transcripts and personal information out of the report.
 Avoid posting the details in a public issue or pull request.
 
 For an ordinary installation problem, confusing instructions or a feature
-request, [open a public issue](https://github.com/wdm0006/python-skills/issues/new/choose).
+request, [open a public issue](https://github.com/wdm0006/dev-skills/issues/new/choose).
 
 ## Using these skills
 

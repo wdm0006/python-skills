@@ -5,7 +5,7 @@ body:
     attributes:
       value: |
         Use a small synthetic example. Remove tokens, private paths and customer data.
-        For a vulnerability, [send a private report](https://github.com/wdm0006/python-skills/security/advisories/new).
+        For a vulnerability, [send a private report](https://github.com/wdm0006/dev-skills/security/advisories/new).
   - type: input
     id: component
     attributes:

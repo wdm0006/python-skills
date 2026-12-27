@@ -235,7 +235,7 @@ Deprecate gracefully: warn now, document the removal version, and remove only in
 major release. The warning mechanics (including deprecating parameters, classes,
 and modules) and the migration-guide template are owned by the
 `managing-python-releases` skill — see
-**[managing-python-releases / MIGRATION.md](https://github.com/wdm0006/python-skills/blob/main/skills/python/release-management/MIGRATION.md)**.
+**[managing-python-releases / MIGRATION.md](https://github.com/wdm0006/dev-skills/blob/main/skills/python/release-management/MIGRATION.md)**.
 
 ## Anti-Patterns
 
