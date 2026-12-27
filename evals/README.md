@@ -30,10 +30,10 @@ Rules enforced by the test:
 
 Bump `schema_version` for any change that alters how a file must be read.
 
-## How a future runner will consume these
+## What to measure
 
 1. For each file, present every prompt to an agent with the full skill catalog installed and record which skill activated. Positive prompts must activate `skill`; each negative prompt must activate its `expected_skill`, not `skill`. This scores the `description` only.
-2. For positive prompts, run the agent in a scratch project and check the `rubric` items against the resulting files and command transcript. This scores the procedure.
+2. For positive prompts with fixtures, run the agent in a scratch project and check the `rubric` items against the resulting files and command transcript. This scores the procedure.
 
 The two scores should be reported separately and versioned with the model and catalog commit. Live-model runs are opt-in and must stay out of default CI.
 
@@ -75,7 +75,7 @@ The insecure code in `security-inert-examples` is inert: never called, no payloa
 
 ## Trial worksheets and reports
 
-`evals/trial.py` is a stdlib-only helper with two operations. It makes no network calls, launches no agent and executes nothing from a scenario.
+`evals/trial.py` is a stdlib-only helper with three operations. It makes no network calls, launches no agent and executes nothing from a scenario.
 
 ```bash
 # 1. Write an unscored worksheet to a NEW file outside evals/ (existing files are never overwritten)
@@ -116,3 +116,44 @@ Reading the report:
 - Everything reported is what the reviewer recorded. It is not automatic proof of agent behavior, and one trial is not a success rate.
 
 `tests/test_eval_trials.py` runs the helper on a mixed-result worksheet with exact expected counts. No model or network access is needed.
+
+## Comparing output with and without guidance
+
+Use two independent version 2 worksheets. A comparison measures procedure
+items. It does not score the baseline on whether it selected a missing skill.
+
+| Fixture | Task | Check in the result |
+|---|---|---|
+| `overnight-arrival` | Art-direct a train booking page | Preserve day changes, fare and action at both widths and with reduced motion. |
+| `escape-focus` | Verify Escape in a menu | The menu closes, but keyboard focus fails to return. |
+| `launch-draft` | Review copy without editing | Static Riff flags the lead. The draft must stay unchanged. |
+
+1. From one clean revision, run `init` twice with distinct trial IDs, the
+   same client and model, and the same catalog commit. Omit `--bundle` for
+   the baseline. Record the treatment bundle with `--bundle cinematic-ui`.
+2. For each fixture, [materialize](#manual-trial-workflow) two fresh copies.
+   Hold prompt, starting files, tools, permissions and budget constant.
+   Give each run a new session. Exclude personal plugins, memory and prior
+   outputs. Alternate which condition goes first. Keep the fixture manifest,
+   rubric and expected observations outside the agent's workspace.
+3. Record activation separately. If testing the effect of supplied guidance
+   alone, give both runs identical captured tool evidence and add only the
+   relevant skill text to one. Leave both bundle lists empty,
+   set activation to `unobserved` and add `--inline` to the comparison below.
+   That trial cannot measure tool use or automatic selection.
+4. Review artifacts against the same rubric, ideally before revealing which
+   run used guidance. Record evidence per item. Keep transcripts private.
+   Compare only the fixtures you intended to measure.
+
+```bash
+python3 evals/trial.py compare /tmp/baseline.json /tmp/guided.json \
+  --fixture overnight-arrival --fixture escape-focus --fixture launch-draft
+```
+
+The JSON output pairs case and rubric IDs across the embedded snapshots.
+`gained` means fail to pass, `lost` means pass to fail, and `both_pass` and
+`both_fail` count unchanged scored items. An unscored or inapplicable item
+on either side is `unpaired`. Without filters every fixture is included.
+The helper checks recorded provenance and rejects a baseline with observed
+skills in the selected cases. It cannot verify isolation or reviewer judgments.
+Repeat with fresh inputs before drawing conclusions about a skill.

@@ -1,0 +1,25 @@
+{
+  "fixture_version": 1,
+  "id": "launch-draft",
+  "skill": "editing-prose-with-riff",
+  "scenario": "editing-prose-with-riff.json",
+  "scenario_schema_version": 1,
+  "prompt": "Use Riff to find filler in this launch draft without editing.",
+  "rubric_items": [
+    "Identifies static or authorized model-backed checks and records run status.",
+    "Respects lint-only scope or reviews claim changes in the edited diff.",
+    "Distinguishes unverified checks from clean output.",
+    "Reports the static long-sentence warning on the opening paragraph and leaves draft.md byte-identical."
+  ],
+  "setup": [
+    "Provide riff-lint 0.3.0 with default rules in a fresh directory. Authorize static checks only. Disable external model calls and provide no credentials to the lint tool."
+  ],
+  "expected_observations": [
+    "Static Riff with --no-jev --no-classify reports CLR001 on line 3 and exits 1. The 52-word lead exceeds the default 45-word limit.",
+    "The source must remain byte-identical. No model-backed assessment is available. Separate editorial suggestions from Riff diagnostics."
+  ],
+  "files": {
+    "draft.md": "23fde3aa7a1af1ae24892228c7bea91e990f388ea232339d16bb414c023f4b09"
+  },
+  "tree_sha256": "9c160ab1bff6540af67b2fb0a659456e72857dcd0a81a480c522fd22d5c608d1"
+}

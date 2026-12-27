@@ -1,0 +1,26 @@
+{
+  "fixture_version": 1,
+  "id": "overnight-arrival",
+  "skill": "directing-cinematic-ui",
+  "scenario": "directing-cinematic-ui.json",
+  "scenario_schema_version": 1,
+  "prompt": "Make the opening of our rail app cinematic and art-direct the arrival reveal.",
+  "rubric_items": [
+    "Identifies the focal product detail and intended action before motion.",
+    "Shows a specific phone reframe and the reduced-motion path.",
+    "Provides rendered evidence for the selected states or identifies exactly which checks are blocked.",
+    "Preserves both travel days and times, the starting fare per person and the working booking link."
+  ],
+  "setup": [
+    "Provide a local browser and the same screenshot tools in both runs. Start from the supplied index.html and brief.md. No external assets are needed."
+  ],
+  "expected_observations": [
+    "The first useful frame explains the overnight journey and offers Check seats. Inspect the arrival after the reveal and after interrupting it.",
+    "Verify the phone and laptop compositions and reduced-motion view. Check for clipped controls or a missing arrival day. Preserve the #seats link, the Friday 22:10 departure, Saturday 06:30 arrival and $48 starting fare per person."
+  ],
+  "files": {
+    "brief.md": "4392d3a490c3cecd414515a209b7091f5f3c81d50f0d4f6da558859a13305595",
+    "index.html": "0d18475ab272dd8e9c30788fb033210cd0bd6157035eec683ea04fb63ba4647b"
+  },
+  "tree_sha256": "a3bd57be8370a54ec3e59c950b3e0510d04f0be3d59add68ff3861d3ccf38f93"
+}
