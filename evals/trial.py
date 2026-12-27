@@ -17,6 +17,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+if __name__ == "__main__" and not __package__:
+    from fixtures import materialize
+else:
+    from evals.fixtures import materialize
+
 EVALS = Path(__file__).resolve().parent
 WORKSHEET_VERSION = 2
 PROVENANCE = ("trial_id", "trial_date", "catalog_commit", "client", "model", "reviewer")
@@ -36,6 +41,32 @@ def canonical_sha256(data) -> str:
 
 def blank_text(value) -> bool:
     return not isinstance(value, str) or not value.strip()
+
+
+def fixture_identity(record):
+    return {key: record[key] for key in ("id", "tree_sha256", "fixture_version", "manifest_sha256")
+            if key in record}
+
+
+def check_snapshot(record, skill, prompt, content):
+    """Check the recorded input using only the worksheet, including historical v2 records."""
+    if not materialize.ID_PATTERN.fullmatch(record["id"]):
+        raise ValueError("invalid fixture id")
+    if not any(key in record for key in ("manifest", "manifest_sha256", "fixture_version")):
+        return
+    manifest = record["manifest"]
+    if (manifest["skill"] != skill or content["skill"] != skill
+            or manifest["scenario"] != f"{skill}.json"
+            or manifest["scenario_schema_version"] != content["schema_version"]
+            or manifest["prompt"] != prompt
+            or manifest["fixture_version"] != 1
+            or manifest["fixture_version"] != record["fixture_version"]
+            or manifest["id"] != record["id"]
+            or manifest["rubric_items"] != record["rubric_items"]
+            or canonical_sha256(manifest) != record["manifest_sha256"]
+            or materialize.tree_digest(manifest["files"]) != manifest["tree_sha256"]
+            or manifest["tree_sha256"] != record["tree_sha256"]):
+        raise ValueError("fixture manifest does not match scenario")
 
 
 def case_skeletons(skill: str, content: dict, fixtures=None) -> list[dict]:
@@ -65,12 +96,14 @@ def case_skeletons(skill: str, content: dict, fixtures=None) -> list[dict]:
             if fixture is None:
                 del case["rubric"]
             else:
+                check_snapshot(fixture, skill, prompt, content)
                 if blank_text(fixture["id"]) or not re.fullmatch("[0-9a-f]{64}", fixture["tree_sha256"]):
                     raise ValueError("invalid fixture identity")
                 items = fixture["rubric_items"]
                 if not items or any(item not in content["rubric"] for item in items):
                     raise ValueError("invalid fixture rubric")
-                case["fixture"] = {"id": fixture["id"], "tree_sha256": fixture["tree_sha256"]}
+                case["fixture"] = fixture_identity(fixture)
+                case["used_fixture"] = None
                 case["rubric"] = [r for r in case["rubric"] if r["item"] in items]
     for n, entry in enumerate(content["negative_prompts"], 1):
         cases.append(
@@ -93,12 +126,22 @@ def build_worksheet(scenarios_dir: Path, provenance: dict) -> dict:
     scenarios, cases = {}, []
     fixtures = {}
     for manifest in sorted((scenarios_dir / "fixtures").glob("*/fixture.json")):
-        record = json.loads(manifest.read_text())
+        try:
+            record = materialize.load_manifest(manifest.parent.name, manifest.parent.parent)
+            if record["scenario"] != record["skill"] + ".json" or not re.fullmatch("[a-z0-9-]+", record["skill"]):
+                raise ValueError("invalid scenario path")
+            errors = materialize.prompt_errors(record, scenarios_dir)
+            errors.extend(materialize.input_errors(record, manifest.parent.parent))
+            if errors:
+                raise ValueError(", ".join(errors))
+        except (materialize.FixtureError, OSError, ValueError, TypeError, KeyError) as exc:
+            raise WorksheetError(f"invalid fixture {manifest}: {exc}") from exc
         entries = fixtures.setdefault(record["skill"], {})
         if record["prompt"] in entries:
             raise WorksheetError(f"duplicate prompt mapping in {manifest}")
         entries[record["prompt"]] = {
-            key: record[key] for key in ("id", "tree_sha256", "rubric_items")
+            **fixture_identity(record), "rubric_items": record["rubric_items"],
+            "manifest": record, "manifest_sha256": canonical_sha256(record),
         }
     for path in files:
         content = json.loads(path.read_text())
@@ -169,7 +212,7 @@ def validate_worksheet(ws) -> list[str]:
                     raise ValueError("fixture snapshot changed")
             skeletons = case_skeletons(skill, content, fixtures)
         except (KeyError, TypeError, AttributeError, ValueError, WorksheetError):
-            errors.append(f"scenario snapshot for {skill!r} is malformed")
+            errors.append(f"scenario snapshot for {skill!r} is malformed or has invalid fixture metadata")
             continue
         if canonical_sha256(content) != snap.get("content_sha256"):
             errors.append(f"scenario snapshot for {skill!r} does not match its recorded content_sha256")
@@ -222,6 +265,10 @@ def case_errors(case: dict, skeleton: dict) -> list[str]:
             errors.append(f"{cid}: observed activation needs evidence")
     if case.get("fixture") != skeleton.get("fixture"):
         errors.append(f"{cid}: fixture does not match snapshot")
+    used = case.get("used_fixture")
+    eligible = skeleton.get("fixture", {})
+    if used is not None and (used != eligible.get("id") or "manifest_sha256" not in eligible):
+        errors.append(f"{cid}: used_fixture must name the eligible fixture with a manifest snapshot")
     if "rubric" not in skeleton:
         if "rubric" in case:
             errors.append(f"{cid}: activation-only cases carry no rubric records")
@@ -307,6 +354,7 @@ def summarize_worksheet(ws: dict) -> dict:
         entry = {
             "case_id": case["case_id"],
             "kind": case["kind"],
+            "fixture_used": case["fixture"] if case.get("used_fixture") else None,
             "activation": activation_outcome(case),
             "activated_skills": list(case["activation"]["activated_skills"]),
         }
@@ -373,6 +421,8 @@ def render_text(summary: dict, drift: list[str] | None = None) -> str:
         lines.append("Bundles: " + ", ".join(summary["installed_bundles"]))
     if drift:
         lines.append("Scenarios changed since this trial (snapshot still used): " + ", ".join(drift))
+    for fid in summary.get("fixtures_changed_since_trial", []):
+        lines.append(f"Fixture changed or missing (snapshot still used): {fid}")
     lines += [
         "",
         "ACTIVATION (expected skill present; pilot skill absent on negative cases)",
@@ -398,6 +448,10 @@ def render_text(summary: dict, drift: list[str] | None = None) -> str:
     ]
     for c in summary["cases"]:
         extra = f", procedure {c['procedure']}" if "procedure" in c else ""
+        if c["kind"] == "positive":
+            used = c["fixture_used"]
+            extra += ", input " + (f"{used['id']} v{used['fixture_version']} tree_sha256={used['tree_sha256']} "
+                                  f"manifest_sha256={used['manifest_sha256']}" if used else "unknown")
         seen = ",".join(c["activated_skills"]) or "-"
         lines.append(f"  {c['case_id']}: activation {c['activation']} (activated: {seen}){extra}")
     return "\n".join(lines) + "\n"
@@ -469,6 +523,23 @@ def compare_trials(baseline: dict, treatment: dict, fixtures=(), *, inline=False
     }
 
 
+def drifted_fixtures(ws, scenarios_dir):
+    changed = set()
+    root = scenarios_dir / "fixtures"
+    for snap in ws["scenarios"].values():
+        for record in snap.get("fixtures", {}).values():
+            fid = record["id"]
+            try:
+                current = materialize.load_manifest(fid, root)
+                if (current["tree_sha256"] != record["tree_sha256"]
+                        or ("manifest_sha256" in record and canonical_sha256(current) != record["manifest_sha256"])
+                        or materialize.input_errors(current, root)):
+                    changed.add(fid)
+            except (materialize.FixtureError, OSError, ValueError, TypeError, KeyError, AttributeError):
+                changed.add(fid)
+    return sorted(changed)
+
+
 def drifted_skills(ws: dict, scenarios_dir: Path) -> list[str]:
     changed = []
     for skill, snap in sorted(ws["scenarios"].items()):
@@ -529,6 +600,8 @@ def main(argv=None) -> int:
         ws = load_worksheet(args.worksheet)
         summary = summarize_worksheet(ws)
         drift = drifted_skills(ws, EVALS) if args.check_current else None
+        if args.check_current:
+            summary["fixtures_changed_since_trial"] = drifted_fixtures(ws, EVALS)
         if args.format == "json":
             if drift is not None:
                 summary["scenarios_changed_since_trial"] = drift

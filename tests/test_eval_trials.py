@@ -291,6 +291,52 @@ class HistoricalAndCliTests(unittest.TestCase):
         with self.assertRaisesRegex(TRIAL.WorksheetError, "baseline recorded"):
             TRIAL.compare_trials(base, treated)
 
+    def test_fixture_use_is_explicit_and_preserved_when_inputs_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "worksheet.json"
+            root = Path(tmp) / "evals"
+            shutil.copytree(TRIAL.EVALS, root)
+            self.addCleanup(setattr, TRIAL, "EVALS", TRIAL.EVALS)
+            TRIAL.EVALS = root
+            args = ["init", str(path)]
+            for key, value in PROVENANCE.items():
+                args.extend(["--" + key.replace("_", "-"), value])
+            self.assertEqual(self.run_main(*args)[0], 0)
+            ws = TRIAL.load_worksheet(path)
+            cid = "editing-prose-with-riff/p1"
+            before = TRIAL.summarize_worksheet(ws)
+            self.assertIsNone(case(before, cid)["fixture_used"])
+            fixture = root / "fixtures/launch-draft"
+            manifest = json.loads((fixture / "fixture.json").read_text())
+            case(ws, cid)["used_fixture"] = "escape-focus"
+            self.assertIn("used_fixture", " ".join(TRIAL.validate_worksheet(ws)))
+            case(ws, cid)["used_fixture"] = "launch-draft"
+            path.write_text(json.dumps(ws))
+            draft = fixture / "files/draft.md"
+            draft.write_text("changed")
+            for remove in (False, True):
+                if remove:
+                    shutil.rmtree(fixture)
+                code, out, err = self.run_main("report", str(path), "--check-current", "--format", "json")
+                self.assertEqual(code, 0, err)
+                report = json.loads(out)
+                self.assertEqual(report["fixtures_changed_since_trial"], ["launch-draft"])
+                self.assertEqual(report["scenarios_changed_since_trial"], [])
+                self.assertEqual(before["procedure"], report["procedure"])
+                self.assertEqual(case(report, cid)["fixture_used"], {
+                    "id": "launch-draft", "fixture_version": 1,
+                    "tree_sha256": manifest["tree_sha256"],
+                    "manifest_sha256": TRIAL.canonical_sha256(manifest),
+                })
+                self.assertIn(manifest["tree_sha256"], self.run_main("report", str(path))[1])
+            snap = ws["scenarios"]["editing-prose-with-riff"]
+            record = next(iter(snap["fixtures"].values()))
+            record["manifest"]["prompt"] = "unrelated"
+            record["manifest_sha256"] = TRIAL.canonical_sha256(record["manifest"])
+            snap["fixtures_sha256"] = TRIAL.canonical_sha256(snap["fixtures"])
+            self.assertIn("fixture", " ".join(TRIAL.validate_worksheet(ws)))
+            self.assertIn("input unknown", TRIAL.render_text(TRIAL.summarize_worksheet(blank_worksheet())))
+
     def test_init_refuses_destination_inside_evals(self):
         code, _, err = self.run_main("init", str(ROOT / "evals" / "worksheet.json"))
         self.assertEqual(code, 1)
