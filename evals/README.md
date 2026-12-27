@@ -100,6 +100,22 @@ Per case, set `activation`:
 - `status`: `pending` (not yet recorded), `observed`, or `unobserved` (could not tell which skill activated).
 - `activated_skills`: every skill you saw activate (list all of them; extra skills are kept and do not fail a case). Only with `observed`, which also needs `evidence` (a transcript excerpt or log reference).
 
+### Record the input actually used
+
+In a new worksheet, `fixture` describes the **eligible** input. Leave
+`used_fixture` null until the reviewer has checked the materializer output
+against the recorded tree digest. Then set it to the exact fixture ID on that
+case, for example `"used_fixture": "escape-focus"`. Do not mark a fixture as
+used simply because the prompt matches. Reports show the confirmed identity
+in `fixture_used`, or null (unknown in text). This records a reviewer claim.
+It does not change any scores or establish that two runs used identical data.
+
+Version 1 and earlier v2 snapshots without a manifest still report unknown
+provenance. New v2 snapshots include the manifest, version and canonical
+JSON digest. Reports use the embedded values even if source files change.
+`report ... --check-current` lists changed or missing fixtures separately
+from scenario drift. For old v2 input mappings only tree changes can be checked.
+
 New version 2 worksheets attach a procedure rubric only to fixture-backed
 positive prompts. Each uses the subset of items in its fixture. All other
 prompts measure activation only. Preserve the embedded fixture mapping when

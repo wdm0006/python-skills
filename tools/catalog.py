@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import subprocess
 import tempfile
 from pathlib import Path
@@ -29,6 +30,29 @@ def inventory():
     if seen != skills.keys():
         raise ValueError(f"Unpublished skills: {skills.keys() - seen}")
     return manifest["name"], plugins
+
+
+def bundle_guide(plugins):
+    """Publish copyable commands without introducing a second package registry."""
+    lines = [
+        "# Install a Dev Skills bundle",
+        "",
+        "From your project root, choose a bundle and copy one command for your agent.",
+        "Each command installs individual skills using Node.js and the [skills CLI](https://github.com/vercel-labs/skills).",
+        "For Claude Code use the [marketplace commands](README.md#plugin-bundles).",
+        "See [choosing, updating and removing skills](CATALOG.md#choose-a-bundle).",
+        "",
+    ]
+    names = sorted(plugins)
+    lines.extend(f"- [{name}](#{name}) ({len(plugins[name])})" for name in names)
+    for name in names:
+        lines.extend(["", f"## {name}", ""])
+        for label, agent in (("Codex", "codex"), ("Cursor", "cursor"), ("GitHub Copilot", "github-copilot")):
+            command = ["npx", "skills@1.12.2", "add", "wdm0006/dev-skills",
+                       "-a", agent, "--skill", *plugins[name]]
+            lines.extend([f"<details><summary>{label}</summary>", "", "```bash",
+                          shlex.join(command), "```", "", "</details>", ""])
+    return "\n".join(lines)
 
 
 def install_check(market, plugins):
@@ -82,6 +106,12 @@ def main():
             if args.check:
                 raise SystemExit(f"Catalog drift in {page.name}: run python tools/catalog.py")
             page.write_text(content)
+    guide = ROOT / "BUNDLES.md"
+    expected = bundle_guide(plugins)
+    if not guide.exists() or guide.read_text() != expected:
+        if args.check:
+            raise SystemExit("Catalog drift in BUNDLES.md: run python tools/catalog.py")
+        guide.write_text(expected)
     if args.install:
         install_check(market, plugins)
 

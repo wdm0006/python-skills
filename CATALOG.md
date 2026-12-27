@@ -2,6 +2,21 @@
 
 [Start here](README.md#quick-start) · [All skills](#available-skills) · [Claude Code bundles](#plugin-bundles) · [Install commands](README.md#plugin-bundles)
 
+## Choose a bundle
+
+Start with the smallest set that covers the work. The [command index](BUNDLES.md)
+offers the same skill membership to Codex, Cursor and GitHub Copilot. Claude
+Code users can install the bundle by name from the [marketplace](README.md#plugin-bundles).
+
+| Task | Bundle | Why |
+|---|---|---|
+| Start a Python library | `python-library-foundations` | Setup, lint and tests |
+| Review an existing library | `python-library-quality` | API, performance, security and dependencies |
+| Ship a wheel or CLI | `python-library-distribution` | Packaging and release checks |
+| Design everyday screens | `ui-design` | Layout, states, accessibility and copy |
+| Build a product reveal | `cinematic-ui` | Art direction, Riff and Playwright |
+| Maintain multiple Python projects | `python-library-complete` | All Python and shared skills, including UI and operations |
+
 ## Installation
 
 ### Codex, Cursor and GitHub Copilot
@@ -49,6 +64,39 @@ Run the script by absolute path from your target project (or its parent for
 scaffolding). Use Python 3.11 or newer.
 
 </details>
+
+## Update, remove or troubleshoot
+
+**Skills CLI.** From the same project and install scope, list installed skills
+before making changes. Bundle commands expand into individual skills.
+Remove only names you no longer need, since two bundles can share a skill.
+
+```bash
+npx skills@1.12.2 list
+npx skills@1.12.2 update verifying-ui-with-playwright
+```
+
+To remove that skill, run `npx skills@1.12.2 remove verifying-ui-with-playwright`
+and review the affected agents. Check your project diff for any changes to
+`skills-lock.json`. Adding a bundle again picks up changes in its membership.
+An obsolete skill may still need separate removal.
+
+**Claude Code.** Refresh the marketplace and then the installed plugin.
+
+```bash
+claude plugin marketplace update dev-skills
+claude plugin update cinematic-ui@dev-skills
+claude plugin details cinematic-ui@dev-skills
+```
+
+To uninstall that plugin, use `claude plugin uninstall cinematic-ui@dev-skills`.
+Use the same install scope as the original command.
+
+**If a skill is missing**, confirm the working directory and client, check the
+published skill name in the table below, and start a new session. For a local
+checkout, keep helper scripts next to their skill. If an example fails after
+the skill loads, check the prerequisites in its guide. Installing instructions
+does not install the browser, database, CLI tools or credentials they describe.
 
 ## Available Skills
 
