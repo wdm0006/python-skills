@@ -1,0 +1,27 @@
+name: Suggest a workflow
+description: Propose a new skill or an improvement to an existing one.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start with a recurring task. Use fictional names and sample data.
+        A working example is welcome even if you have never written a skill.
+  - type: textarea
+    id: task
+    attributes:
+      label: What would you ask your agent to do?
+      placeholder: Check whether a menu returns keyboard focus to its trigger after Escape.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a successful result look like?
+      description: Describe the file, command output or visible behavior that would tell us it worked.
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: Where does the current guidance fall short?
+      description: Link a related skill or give an example of a similar task that needs different guidance.

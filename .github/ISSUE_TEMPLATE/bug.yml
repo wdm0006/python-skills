@@ -1,0 +1,34 @@
+name: Report a problem
+description: A skill gives incorrect guidance, misses a request or fails to install.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a small synthetic example. Remove tokens, private paths and customer data.
+        For a vulnerability, [send a private report](https://github.com/wdm0006/python-skills/security/advisories/new).
+  - type: input
+    id: component
+    attributes:
+      label: Which skill, bundle or file is affected?
+      placeholder: "For example, setting-up-python-libraries"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Include the shortest prompt or command and any necessary starting files.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      placeholder: The wheel built, but importing it outside the checkout failed. I expected the installed module to load.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the client, install method, revision and relevant tool versions if known.

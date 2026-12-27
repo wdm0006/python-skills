@@ -1,5 +1,17 @@
 # Contributing
 
+A useful first contribution is one example of a task an agent gets wrong.
+[Report a problem or suggest a workflow](https://github.com/wdm0006/python-skills/issues/new/choose)
+with a short prompt and the result you expected. For security concerns,
+use the [private reporting process](SECURITY.md).
+
+For a small correction, link the exact section and show the corrected
+instruction. For a new workflow, explain what makes it distinct from the
+closest existing skill. Use synthetic data and keep private logs out of
+screenshots, issues and pull requests.
+
+## Local checks
+
 Use Python 3.11 or newer. Run these commands from the repository root.
 
 ```bash
