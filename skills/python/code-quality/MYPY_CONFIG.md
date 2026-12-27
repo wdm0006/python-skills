@@ -29,7 +29,11 @@ ignore_missing_imports = true
 
 ## Gradual Adoption
 
-Start lenient, tighten over time:
+Use the same import roots, extras, Python target and configuration file as CI.
+Start with one typed module. Use per-module overrides for gradual adoption.
+Each uncommented setting below applies immediately. Enable the phases separately.
+Check the installed wheel from a clean consumer project if a typed library
+works locally but downstream users see Any.
 
 ```toml
 # Phase 1: Basic
@@ -71,7 +75,13 @@ For libraries without type hints:
 # Install stubs
 uv add --dev types-requests types-PyYAML
 
-# Or ignore in config
+```
+
+When stubs are unavailable, isolate the untyped dependency. An ignored import
+can leak Any into callers. Validate values before returning them from a typed
+wrapper. Prefer a small local stub for a stable API.
+
+```toml
 [[tool.mypy.overrides]]
 module = "untyped_library.*"
 ignore_missing_imports = true
