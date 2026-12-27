@@ -36,6 +36,36 @@ claude plugin install python-library-foundations@dev-skills
 
 ## See a skill at work
 
+### Cinematic UI · The overnight train
+
+> Make the opening of our rail app cinematic and art-direct the arrival reveal.
+
+<a href="docs/showcase/arrival-desktop.png"><img width="75%" src="docs/showcase/arrival-desktop.png" alt="Desktop view of the Westhaven to Eastport night train, with Saturday 06:30 beside a sunrise and a Check seats button."></a>
+<a href="docs/showcase/arrival-reduced.png"><img width="21.65%" src="docs/showcase/arrival-reduced.png" alt="Reduced-motion phone view with the arrival time above the finished illustration and a full-width booking button."></a>
+
+When will I arrive? The [opening frame](docs/showcase/arrival-opening.png) answers **Saturday at 06:30**. The time and booking button stay visible as the train crosses the screen. On phones, the time sits above the landscape. With reduced motion, the sun is already up.
+
+Claude Code produced this example from a [fictional booking brief](evals/fixtures/overnight-arrival/files/brief.md) and the [Cinematic UI guide](skills/common/cinematic-ui/SKILL.md). We captured the result in Chromium with Playwright.
+
+<details>
+<summary>Install Cinematic UI, Playwright and Riff together</summary>
+
+For Codex, Cursor or GitHub Copilot, use your agent name in place of `codex`.
+
+```bash
+npx skills@1.12.2 add wdm0006/dev-skills -a codex --skill directing-cinematic-ui verifying-ui-with-playwright editing-prose-with-riff
+```
+
+For Claude Code, add the marketplace in [Quick start](#quick-start) once, then run this command.
+
+```bash
+claude plugin install cinematic-ui@dev-skills
+```
+
+</details>
+
+### Data review · The extra delivery
+
 **Would you publish an 80% on-time delivery rate?** In this [five-order example](evals/fixtures/duplicate-region/files), the North region appears twice in the lookup table. The join counts an on-time delivery twice.
 
 | What you count | On time | Completed | Rate |
@@ -128,6 +158,8 @@ After adding the marketplace, pick a command to run in Claude Code.
 </details>
 
 ## Contributing
+
+[Changelog](CHANGELOG.md) · [GitHub releases](https://github.com/wdm0006/dev-skills/releases) · [Report a security issue privately](SECURITY.md)
 
 Found a case a skill misses? [Open an issue](https://github.com/wdm0006/dev-skills/issues/new/choose) with a small, anonymized example or [contribute a fix](CONTRIBUTING.md).
 
