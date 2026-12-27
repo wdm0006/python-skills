@@ -17,6 +17,8 @@ Use Python 3.11 or newer. Run these commands from the repository root.
 ```bash
 # Offline, no dependencies. The uv integration case is skipped.
 python3 -m unittest discover -s tests
+# Lint helper scripts, repository tools and tests. Leaves fixture inputs alone.
+uvx ruff@0.17.0 check .
 # Full suite including the toolchain fixture. May download tools.
 RUN_UV_FIXTURE=1 uv run --no-project --python 3.12 --with 'pytest>=9,<10' python -m pytest
 bash tests/smoke_scaffold.sh

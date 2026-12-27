@@ -23,6 +23,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Lint maintained Python files
+        run: uvx ruff@0.17.0 check .
+
       - name: Run pytest with the pinned Ruff integration fixture
         env:
           RUN_UV_FIXTURE: '1'
