@@ -119,7 +119,7 @@ class SkillContentTests(unittest.TestCase):
                 self.assertEqual(len(files), 1, f"duplicate name in {files}")
 
     def test_relative_markdown_links_resolve(self):
-        files = sorted(SKILLS.rglob("*.md")) + [ROOT / "README.md"]
+        files = sorted(SKILLS.rglob("*.md")) + [ROOT / "README.md", ROOT / "CATALOG.md"]
         for markdown_file in files:
             with self.subTest(file=str(markdown_file.relative_to(ROOT))):
                 missing = [

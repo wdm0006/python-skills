@@ -1,4 +1,4 @@
-"""Regenerate README installation and membership from marketplace.json."""
+"""Regenerate README counts and catalog sections from marketplace.json."""
 import argparse
 import json
 import os
@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
+CATALOG = ROOT / "CATALOG.md"
 
 
 def inventory():
@@ -61,19 +62,26 @@ def main():
         commands.append(f"/plugin install {name}@{market}")
         skills = " + ".join(f"`{s}`" for s in plugins[name])
         members.append(f"- **{name}** — {skills}.")
-    original = README.read_text()
-    content = original
-    for key, lines in [("install", ["```", *commands, "```"]), ("bundles", members)]:
-        start, end = f"<!-- {key} -->", f"<!-- /{key} -->"
-        if content.count(start) != 1 or content.count(end) != 1:
-            raise ValueError(f"Missing or duplicate {key} section")
-        left, rest = content.split(start)
-        _, right = rest.split(end)
-        content = left + "\n".join([start, *lines, end]) + right
-    if original != content:
-        if args.check:
-            raise SystemExit("Catalog drift: run python tools/catalog.py")
-        README.write_text(content)
+    count = len({skill for names in plugins.values() for skill in names})
+    overview = (f"**[Browse {count} skills](CATALOG.md#available-skills)** · "
+                f"[Compare {len(plugins)} Claude Code bundles](CATALOG.md#plugin-bundles) · "
+                "[Quick start](#quick-start) · [MIT license](LICENSE)")
+    for page, sections in (
+        (README, [("overview", [overview]), ("install", ["```", *commands, "```"])]),
+        (CATALOG, [("bundles", members)]),
+    ):
+        original = content = page.read_text()
+        for key, lines in sections:
+            start, end = f"<!-- {key} -->", f"<!-- /{key} -->"
+            if content.count(start) != 1 or content.count(end) != 1:
+                raise ValueError(f"Missing or duplicate {key} section in {page.name}")
+            left, rest = content.split(start)
+            _, right = rest.split(end)
+            content = left + "\n".join([start, *lines, end]) + right
+        if original != content:
+            if args.check:
+                raise SystemExit(f"Catalog drift in {page.name}: run python tools/catalog.py")
+            page.write_text(content)
     if args.install:
         install_check(market, plugins)
 
