@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/wdm0006/python-skills/security/advisories/new
+    about: Use this private channel for security issues in skills, scripts or generated projects.
