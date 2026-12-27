@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "skill": "diagnosing-production-incidents",
+  "positive_prompts": [
+    "The error rate spiked during a rolling deploy. Determine whether a rollback is justified.",
+    "Use redacted Sentry events and traces to identify where the slow requests diverge."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Write a bug report for this confirmed keyboard regression.",
+      "expected_skill": "writing-defect-reports"
+    },
+    {
+      "prompt": "Show why a chart double-counts retries.",
+      "expected_skill": "reporting-derived-metrics"
+    }
+  ],
+  "rubric": [
+    "Orders first failure, alert and rollout times in a shared time zone.",
+    "Checks impact against a denominator and a counterexample to release attribution.",
+    "Gives a bounded mitigation and a recovery signal with traffic present."
+  ]
+}

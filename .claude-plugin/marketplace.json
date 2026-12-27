@@ -56,7 +56,8 @@
         "./skills/common/playwright",
         "./skills/common/riff",
         "./skills/python/building-sklearn-pipelines",
-        "./skills/common/migrating-postgresql"
+        "./skills/common/migrating-postgresql",
+        "./skills/common/diagnosing-production-incidents"
       ]
     },
     {
@@ -405,6 +406,15 @@
       "strict": false,
       "skills": [
         "./skills/common/migrating-postgresql"
+      ]
+    },
+    {
+      "name": "production-debugging",
+      "description": "Correlate releases, Sentry events, logs and traces to bound impact and verify recovery.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/diagnosing-production-incidents"
       ]
     }
   ]
