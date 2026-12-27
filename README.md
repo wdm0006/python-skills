@@ -6,7 +6,7 @@
 **Give your coding agent a workflow you can inspect.** Build a Python wheel and verify what users install. Trace a suspicious chart back to its source rows. Check where keyboard focus goes when a menu closes.
 
 <!-- overview -->
-**[Browse 46 skills](CATALOG.md#available-skills)** · [Compare 32 Claude Code bundles](CATALOG.md#plugin-bundles) · [Quick start](#quick-start) · [MIT license](LICENSE)
+**[Browse 47 skills](CATALOG.md#available-skills)** · [Compare 33 Claude Code bundles](CATALOG.md#plugin-bundles) · [Quick start](#quick-start) · [MIT license](LICENSE)
 <!-- /overview -->
 
 Each skill is a Markdown guide you can read before installing. Pick one for **Codex, Cursor or GitHub Copilot**, or install a bundle in **Claude Code**.
@@ -137,6 +137,7 @@ After adding the marketplace, pick a command to run in Claude Code.
 /plugin install python-library-quality@dev-skills
 /plugin install python-llm-features@dev-skills
 /plugin install python-mcp-servers@dev-skills
+/plugin install python-ml@dev-skills
 /plugin install python-web-app@dev-skills
 /plugin install reporting-derived-metrics@dev-skills
 /plugin install reproducing-ci-locally@dev-skills

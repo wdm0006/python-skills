@@ -54,7 +54,8 @@
         "./skills/common/branch-protection",
         "./skills/common/cinematic-ui",
         "./skills/common/playwright",
-        "./skills/common/riff"
+        "./skills/common/riff",
+        "./skills/python/building-sklearn-pipelines"
       ]
     },
     {
@@ -385,6 +386,15 @@
       "strict": false,
       "skills": [
         "./skills/common/riff"
+      ]
+    },
+    {
+      "name": "python-ml",
+      "description": "Build scikit-learn pipelines with leakage checks, reproducible splits and stable feature schemas.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/python/building-sklearn-pipelines"
       ]
     }
   ]
