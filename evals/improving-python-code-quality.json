@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "skill": "improving-python-code-quality",
+  "positive_prompts": [
+    "Review a Python refactor replacing an explicit None check on an output buffer with a truthiness default.",
+    "Explain why Ruff ignores two duplicate private helper definitions."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Audit this entire library and prioritize packaging and release work.",
+      "expected_skill": "reviewing-python-libraries"
+    },
+    {
+      "prompt": "Diagnose why the CI command uses different test paths than my local run.",
+      "expected_skill": "reproducing-ci-locally"
+    }
+  ],
+  "rubric": [
+    "Traces a concrete caller contract and distinguishes a regression from a style preference.",
+    "Shows a counterexample or diagnostic and identifies any unchecked paths."
+  ]
+}

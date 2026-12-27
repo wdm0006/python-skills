@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+<title id="title">Dev Skills</title>
+<desc id="desc">Open source workflows for coding agents, illustrated with a stack of checked project files.</desc>
+<defs>
+  <linearGradient id="sea" x2="1" y2=".3"><stop stop-color="#0b192b"/><stop offset="1" stop-color="#143642"/></linearGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#8cc4c2" opacity=".3"/></pattern>
+  <path id="page" d="M-188 -9 Q-204 0 -188 9 L-15 94 Q0 101 15 94 L188 9 Q204 0 188 -9 L15 -94 Q0 -101 -15 -94Z"/>
+</defs>
+<rect width="1280" height="640" fill="url(#sea)"/>
+<rect x="674" width="606" height="640" fill="url(#grid)"/>
+<g font-family="Helvetica,Arial,sans-serif">
+<text x="77" y="107" fill="#ffba88" font-size="25" font-weight="bold" letter-spacing="4">WDM0006 / DEV-SKILLS</text>
+<text x="66" y="274" font-size="130" font-weight="bold" letter-spacing="-5" fill="#fffaf0">Dev Skills</text>
+<text x="77" y="360" font-size="55" letter-spacing="-1" fill="#b6f5dd">Workflows for</text>
+<text x="77" y="422" font-size="55" letter-spacing="-1" fill="#b6f5dd">coding agents</text>
+<path d="M77 492H1203" stroke="#4b7481" stroke-width="2"/>
+<text x="77" y="564" font-size="33" fill="#e4f3f5" font-weight="500">Claude Code　 /　 Codex　 /　 Cursor　 /　 GitHub Copilot</text>
+</g>
+<g fill="none" stroke="#83c7bc" stroke-width="3">
+<path d="M684 224H754L840 266M703 381H780L840 351M1090 269H1162L1202 229H1237"/>
+<circle cx="677" cy="224" r="7"/><circle cx="696" cy="381" r="7"/><circle cx="1244" cy="229" r="7"/>
+</g>
+<g transform="translate(961 215)" stroke="#0b1b2d" stroke-width="5">
+<use href="#page" y="107" fill="#f29d69"/>
+<use href="#page" y="54" fill="#62b9b5"/>
+<use href="#page" fill="#b6f5dd"/>
+<path d="M-67 5L-16 32 70 -19" stroke="#10333a" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="20"/>
+</g>
+<path d="M1128 85v50m-25-25h50m-370 0v32m-16-16h32" stroke="#ffbc7a" stroke-linecap="round" stroke-width="6"/>
+</svg>

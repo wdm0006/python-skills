@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "skill": "writing-technical-guides",
+  "positive_prompts": [
+    "Turn these commits into upgrade notes for library users.",
+    "Write a tutorial that a developer can follow from a fresh checkout."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Lint this post with Riff and keep my wording.",
+      "expected_skill": "editing-prose-with-riff"
+    },
+    {
+      "prompt": "Set up Sphinx and Python docstrings.",
+      "expected_skill": "documenting-python-libraries"
+    }
+  ],
+  "rubric": [
+    "Names the audience, entry state and expected outcome.",
+    "Links a claim to an artifact or identifies missing evidence.",
+    "Includes a concrete verification step and recovery guidance."
+  ]
+}

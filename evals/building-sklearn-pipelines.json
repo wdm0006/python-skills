@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "skill": "building-sklearn-pipelines",
+  "positive_prompts": [
+    "Audit the validation score of a classifier trained on multiple invoices per customer.",
+    "Make my custom feature transformer work with cloning and unseen categories."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Check whether the chart denominator counts duplicate invoices.",
+      "expected_skill": "reporting-derived-metrics"
+    },
+    {
+      "prompt": "Optimize Python import time when a model is unused.",
+      "expected_skill": "deferring-heavy-dependencies"
+    }
+  ],
+  "rubric": [
+    "Names the prediction boundary and checks fold membership or availability times.",
+    "Demonstrates a fitted-state or inference schema check with held-out inputs.",
+    "Separates tuning and final evaluation evidence."
+  ]
+}

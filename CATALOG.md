@@ -2,6 +2,28 @@
 
 [Start here](README.md#quick-start) · [All skills](#available-skills) · [Claude Code bundles](#plugin-bundles) · [Install commands](README.md#plugin-bundles)
 
+## Choose a bundle
+
+Start with the smallest set that covers the work. The [command index](BUNDLES.md)
+offers the same skill membership to Codex, Cursor and GitHub Copilot. Claude
+Code users can install the bundle by name from the [marketplace](README.md#plugin-bundles).
+
+| Task | Bundle | Why |
+|---|---|---|
+| Start a Python library | `python-library-foundations` | Setup, lint and tests |
+| Review an existing library | `python-library-quality` | API, performance, security and dependencies |
+| Ship a wheel or CLI | `python-library-distribution` | Packaging and release checks |
+| Design everyday screens | `ui-design` | Layout, states, accessibility and copy |
+| Build a product reveal | `cinematic-ui` | Art direction, Riff and Playwright |
+| Develop features for a classifier | `python-ml` | Split strategy and estimator compatibility |
+| Review a PostgreSQL change | `postgresql` | Locks, indexes and reconciliation |
+| Investigate an error spike | `production-debugging` | Sentry, logs and traces |
+| Explain a release | `technical-writing` | Tutorials, posts and migration notes |
+| Present trustworthy data | `data-visualization` | Chart selection, scales and accessibility |
+| Explore a repository | `codebase-archaeology` | Entry points, revisions and design records |
+| Inspect a saved agent-qa run | `agent-qa-testing` | Selected tests, healing and memory |
+| Maintain multiple Python projects | `python-library-complete` | All Python and shared skills, including UI and operations |
+
 ## Installation
 
 ### Codex, Cursor and GitHub Copilot
@@ -50,6 +72,39 @@ scaffolding). Use Python 3.11 or newer.
 
 </details>
 
+## Update, remove or troubleshoot
+
+**Skills CLI.** From the same project and install scope, list installed skills
+before making changes. Bundle commands expand into individual skills.
+Remove only names you no longer need, since two bundles can share a skill.
+
+```bash
+npx skills@1.12.2 list
+npx skills@1.12.2 update verifying-ui-with-playwright
+```
+
+To remove that skill, run `npx skills@1.12.2 remove verifying-ui-with-playwright`
+and review the affected agents. Check your project diff for any changes to
+`skills-lock.json`. Adding a bundle again picks up changes in its membership.
+An obsolete skill may still need separate removal.
+
+**Claude Code.** Refresh the marketplace and then the installed plugin.
+
+```bash
+claude plugin marketplace update dev-skills
+claude plugin update cinematic-ui@dev-skills
+claude plugin details cinematic-ui@dev-skills
+```
+
+To uninstall that plugin, use `claude plugin uninstall cinematic-ui@dev-skills`.
+Use the same install scope as the original command.
+
+**If a skill is missing**, confirm the working directory and client, check the
+published skill name in the table below, and start a new session. For a local
+checkout, keep helper scripts next to their skill. If an example fails after
+the skill loads, check the prerequisites in its guide. Installing instructions
+does not install the browser, database, CLI tools or credentials they describe.
+
 ## Available Skills
 
 [Python](#python) · [Go](#go) · [Swift](#swift--apple-platforms) · [Rust](#rust) · [Scala](#scala) · [Extensions](#javascript--browser-extensions) · [Common](#common-language-agnostic)
@@ -74,6 +129,7 @@ scaffolding). Use Python 3.11 or newer.
 | [building-python-web-apps](skills/python/web-app-architecture/SKILL.md) | Build FastAPI apps with Postgres, authentication, Stripe and Docker. Review Terraform plans. | Production web app patterns |
 | [building-python-mcp-servers](skills/python/mcp-servers/SKILL.md) | Design and test FastMCP tools, error contracts and asynchronous wrappers for blocking calls. | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
 | [building-llm-backed-features](skills/python/llm-features/SKILL.md) | Keep prompts and configuration consistent, validate structured output and measure accuracy. | [Guide to Python Libraries](https://mcginniscommawill.com/guides/python-library-development/) |
+| [building-sklearn-pipelines](skills/python/building-sklearn-pipelines/SKILL.md) | Build scikit-learn pipelines with leakage checks, reproducible splits and stable feature schemas. | — |
 
 ### Go
 
@@ -134,6 +190,12 @@ scaffolding). Use Python 3.11 or newer.
 | [directing-cinematic-ui](skills/common/cinematic-ui/SKILL.md) | Compose a product story, choreograph transitions and verify the rendered result. | [Cinematic UI](https://github.com/akseolabs-seo/cinematic-ui) |
 | [verifying-ui-with-playwright](skills/common/playwright/SKILL.md) | Verify browser behavior and capture responsive, motion and reduced-motion frames. | [Playwright](https://playwright.dev/) |
 | [editing-prose-with-riff](skills/common/riff/SKILL.md) | Review prose, preserve facts and compare revisions. | [Riff](https://github.com/scale-venture-partners/riff) |
+| [migrating-postgresql](skills/common/migrating-postgresql/SKILL.md) | Rehearse PostgreSQL schema changes, bound backfills and verify query plans under realistic load. | — |
+| [diagnosing-production-incidents](skills/common/diagnosing-production-incidents/SKILL.md) | Correlate releases, Sentry events, logs and traces to bound impact and verify recovery. | — |
+| [writing-technical-guides](skills/common/writing-technical-guides/SKILL.md) | Turn verified behavior into runnable tutorials, READMEs, engineering posts and release notes. | — |
+| [designing-data-visualizations](skills/common/designing-data-visualizations/SKILL.md) | Choose chart forms, label comparisons and make visualizations readable without relying on color. | — |
+| [tracing-codebase-history](skills/common/tracing-codebase-history/SKILL.md) | Map a code path and reconstruct decisions using revisions, tests and design records. | — |
+| [agent-qa-testing](skills/common/agent-qa-testing/SKILL.md) | Check selected agent-qa flows, verdicts and the memory used during a run. | [Contribution #163](https://github.com/wdm0006/dev-skills/pull/163) |
 
 ## Plugin Bundles
 
@@ -141,9 +203,12 @@ Use the bundle ID in bold with the [Claude Code install commands](README.md#plug
 
 <!-- bundles -->
 - **python-library-foundations** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries`.
+- **agent-qa-testing** — `agent-qa-testing`.
 - **browser-extensions** — `building-browser-extensions` + `wiring-application-config` + `shipping-build-artifacts` + `rendering-untrusted-content` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages`.
 - **calibrating-thresholds-and-baselines** — `calibrating-thresholds-and-baselines` + `reporting-derived-metrics`.
 - **cinematic-ui** — `directing-cinematic-ui` + `verifying-ui-with-playwright` + `editing-prose-with-riff`.
+- **codebase-archaeology** — `tracing-codebase-history`.
+- **data-visualization** — `designing-data-visualizations`.
 - **deferring-heavy-dependencies** — `deferring-heavy-dependencies`.
 - **enforcing-branch-protection** — `enforcing-branch-protection`.
 - **go-projects** — `building-go-projects` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
@@ -152,11 +217,14 @@ Use the bundle ID in bold with the [Claude Code install commands](README.md#plug
 - **normalizing-text-for-measurement** — `normalizing-text-for-measurement`.
 - **permissioning-ci-workflows** — `permissioning-ci-workflows`.
 - **playwright** — `verifying-ui-with-playwright`.
-- **python-library-complete** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries` + `auditing-python-security` + `designing-python-apis` + `documenting-python-libraries` + `packaging-python-libraries` + `managing-python-releases` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `building-python-clis` + `building-python-communities` + `reviewing-python-libraries` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `permissioning-ci-workflows` + `building-python-web-apps` + `building-python-mcp-servers` + `building-llm-backed-features` + `rendering-untrusted-content` + `running-resumable-sync-jobs` + `shipping-build-artifacts` + `reproducing-ci-locally` + `shipping-across-surfaces` + `reporting-derived-metrics` + `normalizing-text-for-measurement` + `verifying-external-behavior` + `wiring-application-config` + `concurrent-branches` + `guarding-destructive-operations` + `writing-defect-reports` + `calibrating-thresholds-and-baselines` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages` + `enforcing-branch-protection` + `directing-cinematic-ui` + `verifying-ui-with-playwright` + `editing-prose-with-riff`.
+- **postgresql** — `migrating-postgresql`.
+- **production-debugging** — `diagnosing-production-incidents`.
+- **python-library-complete** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries` + `auditing-python-security` + `designing-python-apis` + `documenting-python-libraries` + `packaging-python-libraries` + `managing-python-releases` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `building-python-clis` + `building-python-communities` + `reviewing-python-libraries` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `permissioning-ci-workflows` + `building-python-web-apps` + `building-python-mcp-servers` + `building-llm-backed-features` + `rendering-untrusted-content` + `running-resumable-sync-jobs` + `shipping-build-artifacts` + `reproducing-ci-locally` + `shipping-across-surfaces` + `reporting-derived-metrics` + `normalizing-text-for-measurement` + `verifying-external-behavior` + `wiring-application-config` + `concurrent-branches` + `guarding-destructive-operations` + `writing-defect-reports` + `calibrating-thresholds-and-baselines` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages` + `enforcing-branch-protection` + `directing-cinematic-ui` + `verifying-ui-with-playwright` + `editing-prose-with-riff` + `building-sklearn-pipelines` + `migrating-postgresql` + `diagnosing-production-incidents` + `writing-technical-guides` + `designing-data-visualizations` + `tracing-codebase-history` + `agent-qa-testing`.
 - **python-library-distribution** — `packaging-python-libraries` + `managing-python-releases` + `building-python-clis` + `shipping-build-artifacts`.
 - **python-library-quality** — `auditing-python-security` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `designing-python-apis` + `rendering-untrusted-content` + `verifying-external-behavior` + `guarding-destructive-operations` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
 - **python-llm-features** — `building-llm-backed-features` + `reporting-derived-metrics`.
 - **python-mcp-servers** — `building-python-mcp-servers` + `shipping-across-surfaces` + `wiring-application-config`.
+- **python-ml** — `building-sklearn-pipelines`.
 - **python-web-app** — `building-python-web-apps` + `rendering-untrusted-content` + `wiring-application-config` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages`.
 - **reporting-derived-metrics** — `reporting-derived-metrics`.
 - **reproducing-ci-locally** — `reproducing-ci-locally`.
@@ -168,6 +236,7 @@ Use the bundle ID in bold with the [Claude Code install commands](README.md#plug
 - **shipping-build-artifacts** — `shipping-build-artifacts`.
 - **shipping-swift-apps** — `shipping-swift-apps`.
 - **swift-apps** — `building-swift-apps` + `shipping-swift-apps` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `designing-interfaces` + `building-accessible-interfaces`.
+- **technical-writing** — `writing-technical-guides`.
 - **ui-design** — `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages`.
 - **verifying-external-behavior** — `verifying-external-behavior`.
 - **wiring-application-config** — `wiring-application-config`.

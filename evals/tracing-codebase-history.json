@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "skill": "tracing-codebase-history",
+  "positive_prompts": [
+    "Trace which module handles refunds and why rounding changed.",
+    "Map an unfamiliar CLI from its entry point through the first database write."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Resolve overlapping feature branches and verify the merged revision.",
+      "expected_skill": "concurrent-branches"
+    },
+    {
+      "prompt": "Find the cause of a production error spike from logs.",
+      "expected_skill": "diagnosing-production-incidents"
+    }
+  ],
+  "rubric": [
+    "Names the revision and traces a concrete path through symbols.",
+    "Separates observed behavior, history and inferred intent.",
+    "Describes an unresolved edge and the next check."
+  ]
+}

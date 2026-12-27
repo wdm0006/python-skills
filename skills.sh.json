@@ -1,0 +1,89 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Python development",
+      "skills": [
+        "auditing-python-security",
+        "building-llm-backed-features",
+        "building-python-clis",
+        "building-python-communities",
+        "building-python-mcp-servers",
+        "building-python-web-apps",
+        "deferring-heavy-dependencies",
+        "designing-python-apis",
+        "documenting-python-libraries",
+        "improving-python-code-quality",
+        "managing-python-releases",
+        "optimizing-python-performance",
+        "packaging-python-libraries",
+        "reviewing-python-libraries",
+        "setting-up-python-libraries",
+        "testing-python-libraries"
+      ]
+    },
+    {
+      "title": "Data and machine learning",
+      "skills": [
+        "building-sklearn-pipelines",
+        "calibrating-thresholds-and-baselines",
+        "designing-data-visualizations",
+        "normalizing-text-for-measurement",
+        "reporting-derived-metrics"
+      ]
+    },
+    {
+      "title": "Design, writing and browser QA",
+      "skills": [
+        "agent-qa-testing",
+        "building-accessible-interfaces",
+        "designing-interaction-states",
+        "designing-interfaces",
+        "designing-marketing-pages",
+        "directing-cinematic-ui",
+        "editing-prose-with-riff",
+        "verifying-ui-with-playwright",
+        "writing-technical-guides"
+      ]
+    },
+    {
+      "title": "Databases and operations",
+      "skills": [
+        "diagnosing-production-incidents",
+        "migrating-postgresql",
+        "running-resumable-sync-jobs",
+        "wiring-application-config"
+      ]
+    },
+    {
+      "title": "Go, JavaScript, Rust, Scala and Swift",
+      "skills": [
+        "building-browser-extensions",
+        "building-go-projects",
+        "building-rust-crates",
+        "building-scala-projects",
+        "building-swift-apps",
+        "shipping-swift-apps"
+      ]
+    },
+    {
+      "title": "Engineering workflows",
+      "skills": [
+        "concurrent-branches",
+        "enforcing-branch-protection",
+        "guarding-destructive-operations",
+        "keeping-git-repos-clean",
+        "permissioning-ci-workflows",
+        "rendering-untrusted-content",
+        "reproducing-ci-locally",
+        "running-github-actions-efficiently",
+        "shipping-across-surfaces",
+        "shipping-build-artifacts",
+        "tracing-codebase-history",
+        "verifying-external-behavior",
+        "writing-defect-reports"
+      ]
+    }
+  ]
+}

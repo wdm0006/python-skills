@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 318" role="img" aria-labelledby="title desc">
+<title id="title">Failures rose before build B received traffic</title>
+<desc id="desc">Three ten-minute windows. Build A rose from 0.5 to 6 percent before B launched at 09:50 UTC. In the final window, A failed 6.1 percent and B 5.5 percent of eligible requests.</desc>
+<rect width="860" height="318" rx="16" fill="#102333"/>
+<g font-family="Arial,sans-serif" fill="#eef6f6">
+<text x="36" y="43" font-size="25" font-weight="bold">Checkout failures rose before the rollout</text>
+<g font-size="18">
+<text x="36" y="110">09:30–09:40</text><text x="36" y="165">09:40–09:50</text>
+<text x="36" y="235">09:50–10:00</text><text x="36" y="292">UTC · Failures per eligible request, grouped by build</text>
+</g>
+<path stroke="#638192" d="M184 72V258M36 190H820" stroke-dasharray="4 4"/>
+<path stroke="#b6f5dd" stroke-width="19" d="M185 103h40 M185 158h480 M185 215h490"/>
+<path stroke="#ffbc89" stroke-width="19" d="M185 246h440"/>
+<g font-size="19" font-weight="bold"><text x="238" y="110">A · 0.5%</text><text x="678" y="165">A · 6.0%</text><text x="688" y="222">A · 6.1%</text><text x="638" y="253">B · 5.5%</text></g></g></svg>

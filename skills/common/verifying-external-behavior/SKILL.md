@@ -1,6 +1,6 @@
 ---
 name: verifying-external-behavior
-description: Confirms what a third-party library, remote API, build backend, or scraped document actually does before writing code that depends on it — throwaway probes that run in seconds, permissive clients that forward wrong arguments instead of rejecting them, per-endpoint docs that don't generalize, response shapes that make a "fast path" always-false, fakes that encode your assumption rather than the service's behavior, dry-runs that skip the step that fails, and large inputs that were silently read only in part. Use when integrating a new dependency or endpoint, writing a tolerated-status or error branch, choosing a client argument name, testing against a fake, or reviewing code that asserts an upstream contract.
+description: Confirm an external API, dependency or build backend behaves as assumed using a minimal authorized probe. Compare fakes, dry runs and real responses before relying on them.
 ---
 
 # Verifying External Behavior

@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Dev Skills for Claude Code. Build Python libraries, ship Go, Swift, Rust and Scala projects, check data and design interfaces with Playwright and Riff.",
-    "version": "2.32.0"
+    "version": "2.33.0"
   },
   "plugins": [
     {
@@ -54,7 +54,14 @@
         "./skills/common/branch-protection",
         "./skills/common/cinematic-ui",
         "./skills/common/playwright",
-        "./skills/common/riff"
+        "./skills/common/riff",
+        "./skills/python/building-sklearn-pipelines",
+        "./skills/common/migrating-postgresql",
+        "./skills/common/diagnosing-production-incidents",
+        "./skills/common/writing-technical-guides",
+        "./skills/common/designing-data-visualizations",
+        "./skills/common/tracing-codebase-history",
+        "./skills/common/agent-qa-testing"
       ]
     },
     {
@@ -385,6 +392,69 @@
       "strict": false,
       "skills": [
         "./skills/common/riff"
+      ]
+    },
+    {
+      "name": "python-ml",
+      "description": "Build scikit-learn pipelines with leakage checks, reproducible splits and stable feature schemas.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/python/building-sklearn-pipelines"
+      ]
+    },
+    {
+      "name": "postgresql",
+      "description": "Rehearse PostgreSQL schema changes, bound backfills and verify query plans under realistic load.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/migrating-postgresql"
+      ]
+    },
+    {
+      "name": "production-debugging",
+      "description": "Correlate releases, Sentry events, logs and traces to bound impact and verify recovery.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/diagnosing-production-incidents"
+      ]
+    },
+    {
+      "name": "technical-writing",
+      "description": "Turn verified behavior into runnable tutorials, READMEs, engineering posts and release notes.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/writing-technical-guides"
+      ]
+    },
+    {
+      "name": "data-visualization",
+      "description": "Choose chart forms, label comparisons and make visualizations readable without relying on color.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/designing-data-visualizations"
+      ]
+    },
+    {
+      "name": "codebase-archaeology",
+      "description": "Map a code path and reconstruct decisions using revisions, tests and design records.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/tracing-codebase-history"
+      ]
+    },
+    {
+      "name": "agent-qa-testing",
+      "description": "Inspect selected agent-qa runs, healed results and recorded memory without changing test scope.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/agent-qa-testing"
       ]
     }
   ]

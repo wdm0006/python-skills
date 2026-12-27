@@ -1,6 +1,6 @@
 ---
 name: building-go-projects
-description: Sets up and maintains Go projects with a CI gate that actually gates — module-path correctness, golangci-lint config that matches the installed major version, deterministic gofmt, a pinned toolchain, and meaningful test/lint jobs. Use when creating a Go module, wiring GitHub Actions for Go, debugging a golangci-lint or gofmt CI failure on an unrelated PR, or reviewing a Go CLI that shells out to git/gh.
+description: Configure Go modules, toolchain versions, golangci-lint and CI. Use for Go-specific release checks, CLI failure handling, deterministic output and HTTP clients.
 ---
 
 # Go Project Setup & CI
@@ -113,140 +113,9 @@ state counters are trivially unit-testable and give the gate teeth. If a `test`
 job is the only quality gate, confirm it actually executes assertions, not just
 that it's green.
 
-## Deterministic output: never range a map into serialized output
+## Go input and output boundaries
 
-Ranging a Go `map` yields keys in randomized order. Building a slice, JSON file,
-or any committed/compared artifact by ranging a map produces a different byte
-order every run — churny, unreviewable diffs (especially painful in a repo whose
-value *is* clean history). Sort before emitting:
-
-```go
-keys := make([]string, 0, len(m))
-for k := range m { keys = append(keys, k) }
-sort.Strings(keys)
-for _, k := range keys { /* emit m[k] in stable order */ }
-```
-
-## Dry-run must simulate state transitions, not skip them
-
-A dry-run should suppress external writes, not the in-memory changes used to
-decide what would be written. Gating a preparatory state transition on
-`!dryRun` makes the preview compute from stale state and under-report the real
-operation:
-
-```go
-// BAD — dry-run previews incremental work, while the real rebuild clears state
-// first and performs the full operation.
-if opts.Rebuild && !opts.DryRun {
-    state.ClearProcessed()
-    rewriteHistory()
-}
-work := plan(state)
-```
-
-Split simulation from side effects. Apply the same in-memory transition in both
-modes, and gate only persistence or destructive external operations:
-
-```go
-if opts.Rebuild {
-    state.ClearProcessed() // changes planning only; safe in memory
-    if !opts.DryRun {
-        rewriteHistory()
-    }
-}
-
-work := plan(state)
-if !opts.DryRun {
-    execute(work)
-    save(state)
-}
-```
-
-Test preview fidelity by starting from identical state and comparing the planned
-items from dry-run with the items attempted by a real run using a recording fake.
-Also assert that dry-run performed no filesystem, network, or subprocess writes.
-Do not settle for testing only that it "didn't write": a quiet dry-run that
-reports the wrong plan is still broken.
-
-## Bound text without splitting UTF-8
-
-Go string indexes and slices are byte-based. A limit such as `body[:500]` can
-cut through a multi-byte code point, producing invalid UTF-8 that is later
-replaced, rejected, or corrupted when sent as JSON. This commonly appears when
-bounding API response bodies, changelog excerpts, or LLM context.
-
-If the limit is a byte budget, retreat to the previous rune boundary:
-
-```go
-func truncateUTF8(s string, maxBytes int) string {
-    if maxBytes <= 0 {
-        return ""
-    }
-    if len(s) <= maxBytes {
-        return s
-    }
-
-    end := maxBytes
-    for end > 0 && !utf8.RuneStart(s[end]) {
-        end--
-    }
-    return s[:end]
-}
-```
-
-This assumes the input string is valid UTF-8; validate untrusted raw bytes at
-the ingestion boundary. If the product requirement is a character limit rather
-than a byte limit, truncate by runes instead. Keep one shared limiter for every
-path that constructs the same kind of context so one caller cannot remain
-unbounded while another truncates.
-
-Test the boundary with multi-byte text, not only ASCII:
-
-```go
-func TestTruncateUTF8DoesNotSplitRune(t *testing.T) {
-    got := truncateUTF8("abc🙂def", 5) // the emoji occupies bytes 3..6
-    if got != "abc" || !utf8.ValidString(got) {
-        t.Fatalf("got %q, want valid UTF-8 %q", got, "abc")
-    }
-}
-```
-
-## Numeric input: `ParseFloat` accepts NaN/Inf, and `switch` can't see NaN
-
-`strconv.ParseFloat` happily returns `NaN`, `+Inf` and `-Inf` for the strings
-`"NaN"`, `"inf"`, `"-Infinity"`, with a nil error. Finite inputs can also
-overflow to `Inf` during arithmetic. Neither value survives `encoding/json`
-(`json: unsupported value`), and some web frameworks swallow that error and send
-an empty-body 200. Validate at both ends — the parsed value and the computed
-result — and return an error rather than a non-finite number:
-
-```go
-func finite(x float64) (float64, error) {
-    if math.IsNaN(x) || math.IsInf(x, 0) {
-        return 0, fmt.Errorf("non-finite result: %v", x)
-    }
-    return x, nil
-}
-```
-
-`NaN != NaN`, so `switch p { case 0: … case 1: … }` silently falls through for a
-NaN exponent into whatever the default/tail path is. Guard with `math.IsNaN`
-*before* any switch or early return (including an empty-input early return, or
-an invalid parameter is accepted whenever the data happens to be empty).
-
-Related numeric traps:
-
-- Summing squares overflows long before the true result does; prefer `math.Hypot`
-  or scale by the max magnitude, then rescale. General-power accumulation
-  underflows to `0` the same way. Assert these with *relative* error — a fixed
-  absolute tolerance accepts a wrong zero.
-- Validate **every** element of an auxiliary slice (weights, variances), not just
-  the prefix a `for i := range vec` loop reaches; otherwise whether the caller
-  gets an error depends on the length of an unrelated vector.
-- `-0.0` in Go source is *positive* zero (and trips staticcheck SA4026). Build a
-  negative zero with `math.Copysign(0, -1)`.
-- If `+` must survive a query parameter, remember `url.Query()` decodes it to a
-  space; test explicit-sign parsing at the parser level, not through the handler.
+Sort serialized keys, preserve UTF-8 boundaries and reject non-finite values before comparisons. Simulate the same state changes in a dry run. See [Go input and output boundaries](INPUTS.md) for details.
 
 ## Mutation-testing a Go guard: the build can fail instead of the test
 
@@ -271,83 +140,9 @@ a bare statement in `*_bench_test.go` fails `errcheck` — use `_, err := f()` a
 own diff never touched; diff two-dot against the base tip and rebase rather than
 re-fixing.
 
-## Shelling out to git/gh: inject a runner, don't string-match stderr
+## CLI and HTTP failures
 
-CLIs that wrap `git`/`gh` by exec'ing them and classifying failures with
-`strings.Contains(stderr, "404")` / `"auth login"` are brittle (tool output
-wording changes between versions) and effectively untestable — there's no seam
-to inject a fake. Define a small runner interface so tests can supply canned
-output and error paths:
-
-```go
-type Runner interface {
-    Run(ctx context.Context, name string, args ...string) (stdout, stderr string, err error)
-}
-```
-
-Depend on `Runner`, not `os/exec` directly. Prefer structured output where the
-tool offers it (`gh api`, `--json`) over scraping human-readable stderr.
-
-## Exit codes are the API: fail closed, then verify the fix
-
-A CI gate is only as honest as its exit code. [Rampart](https://github.com/wdm0006/rampart),
-a Go CLI that audits and enforces GitHub branch protection across repos, treats
-this as the core contract: an unreadable repository is a **failure**, never a
-pass with a warning, because "couldn't check" and "compliant" must not share an
-exit code. The same discipline applies to any tool whose non-zero exit blocks a
-pipeline:
-
-- **Classify every failure path before shipping.** Clean, non-compliant, and
-  unreadable are three different outcomes with three different exit codes.
-  Collapse them and the gate lies in exactly the direction CI rewards.
-- **Fail closed on unknown states.** If the tool cannot tell whether a target
-  is compliant, that is a failure. A warning that exits 0 is a pass in every
-  pipeline that consumes it.
-- **Re-verify after mutation.** `rampart apply` re-audits after writing
-  protection, so "applied" means "verified applied", not "the API returned
-  2xx". Any command that changes external state should confirm the change took.
-- **Pin the contract in docs and tests.** Rampart's README states the exit
-  contract, a TLA+ model checks the decision logic exhaustively, and a
-  mutation gate in CI flips each comparison operator to confirm the suite
-  notices (17 fail-open mutants, all killed). You don't need formal methods to
-  steal the pattern: a test per exit path, plus a mutation pass over the
-  operators the gate depends on.
-
-
-## Outbound HTTP: always set a timeout and User-Agent
-
-Scrapers/clients built on the default `http.Get` have **no timeout** (a hung
-peer hangs the process forever) and no `User-Agent` (some services throttle or
-block that). Use an explicit client:
-
-```go
-client := &http.Client{Timeout: 15 * time.Second}
-req, _ := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-req.Header.Set("User-Agent", "project/1.0 (+https://github.com/owner/project)")
-resp, err := client.Do(req)
-```
-
-Three details that bite in practice:
-
-- **A UA is not cosmetic.** Some hosts answer the default `Go-http-client` agent
-  with a 403, so the failure looks like an auth or outage problem. Send a
-  descriptive one.
-- **Pin `Accept-Language` when a parser matches display text.** A prose regex
-  (`N items on …`) is only valid for the locale it was written against;
-  without the header, a localized response parses to zero matches with no error.
-  Set `req.Header.Set("Accept-Language", "en-US,en;q=0.9")`. Pinning narrows the
-  hazard, it does not remove it — prefer a machine-readable attribute
-  (`data-date`, a JSON endpoint) when the source offers one.
-- **Hold the client in a package-level `var`** (`var httpClient = &http.Client{...}`)
-  so tests can swap its transport for an `httptest` server and assert the headers
-  and timeout were actually set.
-
-Regex/markup-based scraping is inherently fragile — a timeout + UA is the
-minimum robustness; treat parse failures as errors, not silent empties. If you
-add a "parsed zero results" guard, test it against a *captured real page*: a
-sanity check that looks for a total on one line (`([\d,]+) items`) never
-fires when the live markup wraps that total across indented lines, so it only
-ever triggers on hand-written fixtures.
+Exercise real exit codes and bounded HTTP calls. Test the failure path independently of compilation. See [CLI and HTTP failures](CLIENTS.md) for details.
 
 ## Checklist
 

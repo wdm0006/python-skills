@@ -6,10 +6,12 @@
 **Give your coding agent a workflow you can inspect.** Build a Python wheel and verify what users install. Trace a suspicious chart back to its source rows. Check where keyboard focus goes when a menu closes.
 
 <!-- overview -->
-**[Browse 46 skills](CATALOG.md#available-skills)** · [Compare 32 Claude Code bundles](CATALOG.md#plugin-bundles) · [Quick start](#quick-start) · [MIT license](LICENSE)
+**[Browse 53 skills](CATALOG.md#available-skills)** · [Compare 39 Claude Code bundles](CATALOG.md#plugin-bundles) · [Quick start](#quick-start) · [MIT license](LICENSE)
 <!-- /overview -->
 
-Each skill is a Markdown guide you can read before installing. Pick one for **Codex, Cursor or GitHub Copilot**, or install a bundle in **Claude Code**.
+Each skill is a Markdown guide you can read before installing. Install a bundle for **Claude Code, Codex, Cursor or GitHub Copilot**. You can also pick individual skills with the skills CLI.
+
+[Workflow recipes](RECIPES.md) · [Install a bundle for Codex, Cursor or Copilot](BUNDLES.md) · [Choose a bundle](CATALOG.md#choose-a-bundle)
 
 ## Quick start
 
@@ -68,6 +70,8 @@ claude plugin install cinematic-ui@dev-skills
 
 **Would you publish an 80% on-time delivery rate?** In this [five-order example](evals/fixtures/duplicate-region/files), the North region appears twice in the lookup table. The join counts an on-time delivery twice.
 
+![North order 001 appears twice after the join. Removing the duplicate brings the on-time rate from 80% to 75%.](docs/showcase/delivery.svg)
+
 | What you count | On time | Completed | Rate |
 |---|---:|---:|---:|
 | Rows after the join | 4 | 5 | 80% |
@@ -95,6 +99,9 @@ Give your agent [orders.csv](evals/fixtures/duplicate-region/files/orders.csv), 
 
 | I want to… | Claude Code bundle | Open the guide |
 |---|---|---|
+| Check a suspicious model score | `python-ml` | [Prevent validation leakage](skills/python/building-sklearn-pipelines/SKILL.md) |
+| Migrate a database | `postgresql` | [Rehearse a backfill](skills/common/migrating-postgresql/SKILL.md) |
+| Investigate an outage | `production-debugging` | [Compare failures before and after a rollout](RECIPES.md#check-whether-a-release-caused-an-incident) |
 | Ship a Python release | `python-library-distribution` | [Build a wheel and publish to PyPI](skills/python/packaging/SKILL.md) |
 | Deploy a web app | `python-web-app` | [Review a Terraform database change](skills/python/web-app-architecture/TERRAFORM.md) |
 | Build an MCP server | `python-mcp-servers` | [Wrap a CLI and handle tool failures](skills/python/mcp-servers/SKILL.md) |
@@ -109,6 +116,9 @@ Use the linked skill names in the [full catalog](CATALOG.md#available-skills) wi
 
 ## Plugin Bundles
 
+For Codex, Cursor and Copilot, [copy a single install command](BUNDLES.md).
+For Claude Code, use the marketplace commands below.
+
 [Compare Claude Code bundles](CATALOG.md#plugin-bundles) before installing several.
 For example, `cinematic-ui` already includes Playwright and Riff guidance.
 Browser binaries and lint tools are separate prerequisites.
@@ -121,9 +131,12 @@ After adding the marketplace, pick a command to run in Claude Code.
 <!-- install -->
 ```
 /plugin install python-library-foundations@dev-skills
+/plugin install agent-qa-testing@dev-skills
 /plugin install browser-extensions@dev-skills
 /plugin install calibrating-thresholds-and-baselines@dev-skills
 /plugin install cinematic-ui@dev-skills
+/plugin install codebase-archaeology@dev-skills
+/plugin install data-visualization@dev-skills
 /plugin install deferring-heavy-dependencies@dev-skills
 /plugin install enforcing-branch-protection@dev-skills
 /plugin install go-projects@dev-skills
@@ -132,11 +145,14 @@ After adding the marketplace, pick a command to run in Claude Code.
 /plugin install normalizing-text-for-measurement@dev-skills
 /plugin install permissioning-ci-workflows@dev-skills
 /plugin install playwright@dev-skills
+/plugin install postgresql@dev-skills
+/plugin install production-debugging@dev-skills
 /plugin install python-library-complete@dev-skills
 /plugin install python-library-distribution@dev-skills
 /plugin install python-library-quality@dev-skills
 /plugin install python-llm-features@dev-skills
 /plugin install python-mcp-servers@dev-skills
+/plugin install python-ml@dev-skills
 /plugin install python-web-app@dev-skills
 /plugin install reporting-derived-metrics@dev-skills
 /plugin install reproducing-ci-locally@dev-skills
@@ -148,6 +164,7 @@ After adding the marketplace, pick a command to run in Claude Code.
 /plugin install shipping-build-artifacts@dev-skills
 /plugin install shipping-swift-apps@dev-skills
 /plugin install swift-apps@dev-skills
+/plugin install technical-writing@dev-skills
 /plugin install ui-design@dev-skills
 /plugin install verifying-external-behavior@dev-skills
 /plugin install wiring-application-config@dev-skills

@@ -10,6 +10,8 @@ instruction. For a new workflow, explain what makes it distinct from the
 closest existing skill. Use synthetic data and keep private logs out of
 screenshots, issues and pull requests.
 
+See the [release checklist](docs/RELEASING.md) for versioning and distribution.
+
 ## Local checks
 
 Use Python 3.11 or newer. Run these commands from the repository root.
@@ -36,7 +38,8 @@ bash tests/smoke_scaffold.sh
    or failure. Use synthetic data and a temporary directory for tests.
 4. Update the appropriate skill table in CATALOG.md and membership in
    .claude-plugin/marketplace.json. Run `python3 tools/catalog.py` and commit
-   the generated README counts, install commands and bundle lists. Verify with `python3 tools/catalog.py --check`.
+   the generated sections in README.md and CATALOG.md along with BUNDLES.md
+   and skills.sh.json. Verify with `python3 tools/catalog.py --check`.
 5. With Claude Code installed, run `python3 tools/catalog.py --check --install`
    to validate the marketplace and compare the installed inventory for each
    bundle in a temporary configuration. This does not invoke a model.

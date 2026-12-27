@@ -1,5 +1,32 @@
 # Changelog
 
+## [2.33.0](https://github.com/wdm0006/dev-skills/releases/tag/v2.33.0) · 2026-12-27
+
+Dev Skills now includes **53 skills and 39 bundles**. Existing install IDs
+are unchanged. The complete Python bundle also picks up the new Python and
+shared skills when you update. See the [upgrade guide](CATALOG.md#update-remove-or-troubleshoot).
+
+### Choose and install a workflow
+
+- [Copy a bundle command](BUNDLES.md) for Codex, Cursor or GitHub Copilot.
+  Claude Code users can use the same bundle names in the marketplace.
+- Try [six recipes](RECIPES.md), including a dashboard review that catches a
+  duplicate order and an incident where the suspected build arrived too late.
+- Browse skills by topic with the new skills.sh directory metadata.
+
+### New skills and improvements
+
+- Check scikit-learn pipelines for leakage, plan PostgreSQL migrations and
+  investigate production incidents with Sentry, traces and logs.
+- Draft technical guides, design data visualizations and trace decisions
+  through Git history.
+- Inspect agent-qa recordings and verdicts. Thanks to @pranshuchittora for
+  [the original contribution](https://github.com/wdm0006/dev-skills/pull/163).
+- Review Python changes through the callers they affect. Shorter entry points
+  across the catalog link to detailed examples when needed.
+- Evaluation records distinguish available fixtures from the inputs used
+  in a particular trial. Older scores retain their original provenance.
+
 ## [2.32.0](https://github.com/wdm0006/dev-skills/releases/tag/v2.32.0) · 2026-12-27
 
 The first GitHub release of Dev Skills brings together 46 individual skills
