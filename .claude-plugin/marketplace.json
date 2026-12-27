@@ -55,7 +55,8 @@
         "./skills/common/cinematic-ui",
         "./skills/common/playwright",
         "./skills/common/riff",
-        "./skills/python/building-sklearn-pipelines"
+        "./skills/python/building-sklearn-pipelines",
+        "./skills/common/migrating-postgresql"
       ]
     },
     {
@@ -395,6 +396,15 @@
       "strict": false,
       "skills": [
         "./skills/python/building-sklearn-pipelines"
+      ]
+    },
+    {
+      "name": "postgresql",
+      "description": "Rehearse PostgreSQL schema changes, bound backfills and verify query plans under realistic load.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/migrating-postgresql"
       ]
     }
   ]

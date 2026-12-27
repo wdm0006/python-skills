@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "skill": "migrating-postgresql",
+  "positive_prompts": [
+    "Plan a PostgreSQL column rename while old workers keep writing.",
+    "Review a partial index for a slow paginated order query."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Review Terraform replacement of a managed database.",
+      "expected_skill": "building-python-web-apps"
+    },
+    {
+      "prompt": "Make a paginated API importer resumable.",
+      "expected_skill": "running-resumable-sync-jobs"
+    }
+  ],
+  "rubric": [
+    "Identifies the query workload or migration invariant and required lock boundaries.",
+    "Specifies a failure signal, a safe recovery and a measurable verification step."
+  ]
+}
