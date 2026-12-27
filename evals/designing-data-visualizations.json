@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "skill": "designing-data-visualizations",
+  "positive_prompts": [
+    "Redesign this dashboard to compare regions on mobile without red and green.",
+    "Choose a chart and text alternative for monthly delivery rates."
+  ],
+  "negative_prompts": [
+    {
+      "prompt": "Reconcile the underlying join and unknown outcomes.",
+      "expected_skill": "reporting-derived-metrics"
+    },
+    {
+      "prompt": "Review the keyboard accessibility of our settings form.",
+      "expected_skill": "building-accessible-interfaces"
+    }
+  ],
+  "rubric": [
+    "Explains how the encoding and scale answer the question.",
+    "Shows an accessible alternative with values and units.",
+    "Flags missing data or an unsupported interpretation."
+  ]
+}

@@ -6,7 +6,7 @@
 **Give your coding agent a workflow you can inspect.** Build a Python wheel and verify what users install. Trace a suspicious chart back to its source rows. Check where keyboard focus goes when a menu closes.
 
 <!-- overview -->
-**[Browse 49 skills](CATALOG.md#available-skills)** · [Compare 35 Claude Code bundles](CATALOG.md#plugin-bundles) · [Quick start](#quick-start) · [MIT license](LICENSE)
+**[Browse 52 skills](CATALOG.md#available-skills)** · [Compare 38 Claude Code bundles](CATALOG.md#plugin-bundles) · [Quick start](#quick-start) · [MIT license](LICENSE)
 <!-- /overview -->
 
 Each skill is a Markdown guide you can read before installing. Pick one for **Codex, Cursor or GitHub Copilot**, or install a bundle in **Claude Code**.
@@ -124,6 +124,8 @@ After adding the marketplace, pick a command to run in Claude Code.
 /plugin install browser-extensions@dev-skills
 /plugin install calibrating-thresholds-and-baselines@dev-skills
 /plugin install cinematic-ui@dev-skills
+/plugin install codebase-archaeology@dev-skills
+/plugin install data-visualization@dev-skills
 /plugin install deferring-heavy-dependencies@dev-skills
 /plugin install enforcing-branch-protection@dev-skills
 /plugin install go-projects@dev-skills
@@ -151,6 +153,7 @@ After adding the marketplace, pick a command to run in Claude Code.
 /plugin install shipping-build-artifacts@dev-skills
 /plugin install shipping-swift-apps@dev-skills
 /plugin install swift-apps@dev-skills
+/plugin install technical-writing@dev-skills
 /plugin install ui-design@dev-skills
 /plugin install verifying-external-behavior@dev-skills
 /plugin install wiring-application-config@dev-skills

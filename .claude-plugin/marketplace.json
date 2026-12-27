@@ -57,7 +57,10 @@
         "./skills/common/riff",
         "./skills/python/building-sklearn-pipelines",
         "./skills/common/migrating-postgresql",
-        "./skills/common/diagnosing-production-incidents"
+        "./skills/common/diagnosing-production-incidents",
+        "./skills/common/writing-technical-guides",
+        "./skills/common/designing-data-visualizations",
+        "./skills/common/tracing-codebase-history"
       ]
     },
     {
@@ -415,6 +418,33 @@
       "strict": false,
       "skills": [
         "./skills/common/diagnosing-production-incidents"
+      ]
+    },
+    {
+      "name": "technical-writing",
+      "description": "Turn verified behavior into runnable tutorials, READMEs, engineering posts and release notes.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/writing-technical-guides"
+      ]
+    },
+    {
+      "name": "data-visualization",
+      "description": "Choose chart forms, label comparisons and make visualizations readable without relying on color.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/designing-data-visualizations"
+      ]
+    },
+    {
+      "name": "codebase-archaeology",
+      "description": "Map a code path and reconstruct decisions using revisions, tests and design records.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/common/tracing-codebase-history"
       ]
     }
   ]

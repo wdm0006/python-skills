@@ -137,6 +137,9 @@ scaffolding). Use Python 3.11 or newer.
 | [editing-prose-with-riff](skills/common/riff/SKILL.md) | Review prose, preserve facts and compare revisions. | [Riff](https://github.com/scale-venture-partners/riff) |
 | [migrating-postgresql](skills/common/migrating-postgresql/SKILL.md) | Rehearse PostgreSQL schema changes, bound backfills and verify query plans under realistic load. | — |
 | [diagnosing-production-incidents](skills/common/diagnosing-production-incidents/SKILL.md) | Correlate releases, Sentry events, logs and traces to bound impact and verify recovery. | — |
+| [writing-technical-guides](skills/common/writing-technical-guides/SKILL.md) | Turn verified behavior into runnable tutorials, READMEs, engineering posts and release notes. | — |
+| [designing-data-visualizations](skills/common/designing-data-visualizations/SKILL.md) | Choose chart forms, label comparisons and make visualizations readable without relying on color. | — |
+| [tracing-codebase-history](skills/common/tracing-codebase-history/SKILL.md) | Map a code path and reconstruct decisions using revisions, tests and design records. | — |
 
 ## Plugin Bundles
 
@@ -147,6 +150,8 @@ Use the bundle ID in bold with the [Claude Code install commands](README.md#plug
 - **browser-extensions** — `building-browser-extensions` + `wiring-application-config` + `shipping-build-artifacts` + `rendering-untrusted-content` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages`.
 - **calibrating-thresholds-and-baselines** — `calibrating-thresholds-and-baselines` + `reporting-derived-metrics`.
 - **cinematic-ui** — `directing-cinematic-ui` + `verifying-ui-with-playwright` + `editing-prose-with-riff`.
+- **codebase-archaeology** — `tracing-codebase-history`.
+- **data-visualization** — `designing-data-visualizations`.
 - **deferring-heavy-dependencies** — `deferring-heavy-dependencies`.
 - **enforcing-branch-protection** — `enforcing-branch-protection`.
 - **go-projects** — `building-go-projects` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
@@ -157,7 +162,7 @@ Use the bundle ID in bold with the [Claude Code install commands](README.md#plug
 - **playwright** — `verifying-ui-with-playwright`.
 - **postgresql** — `migrating-postgresql`.
 - **production-debugging** — `diagnosing-production-incidents`.
-- **python-library-complete** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries` + `auditing-python-security` + `designing-python-apis` + `documenting-python-libraries` + `packaging-python-libraries` + `managing-python-releases` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `building-python-clis` + `building-python-communities` + `reviewing-python-libraries` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `permissioning-ci-workflows` + `building-python-web-apps` + `building-python-mcp-servers` + `building-llm-backed-features` + `rendering-untrusted-content` + `running-resumable-sync-jobs` + `shipping-build-artifacts` + `reproducing-ci-locally` + `shipping-across-surfaces` + `reporting-derived-metrics` + `normalizing-text-for-measurement` + `verifying-external-behavior` + `wiring-application-config` + `concurrent-branches` + `guarding-destructive-operations` + `writing-defect-reports` + `calibrating-thresholds-and-baselines` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages` + `enforcing-branch-protection` + `directing-cinematic-ui` + `verifying-ui-with-playwright` + `editing-prose-with-riff` + `building-sklearn-pipelines` + `migrating-postgresql` + `diagnosing-production-incidents`.
+- **python-library-complete** — `setting-up-python-libraries` + `improving-python-code-quality` + `testing-python-libraries` + `auditing-python-security` + `designing-python-apis` + `documenting-python-libraries` + `packaging-python-libraries` + `managing-python-releases` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `building-python-clis` + `building-python-communities` + `reviewing-python-libraries` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `permissioning-ci-workflows` + `building-python-web-apps` + `building-python-mcp-servers` + `building-llm-backed-features` + `rendering-untrusted-content` + `running-resumable-sync-jobs` + `shipping-build-artifacts` + `reproducing-ci-locally` + `shipping-across-surfaces` + `reporting-derived-metrics` + `normalizing-text-for-measurement` + `verifying-external-behavior` + `wiring-application-config` + `concurrent-branches` + `guarding-destructive-operations` + `writing-defect-reports` + `calibrating-thresholds-and-baselines` + `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages` + `enforcing-branch-protection` + `directing-cinematic-ui` + `verifying-ui-with-playwright` + `editing-prose-with-riff` + `building-sklearn-pipelines` + `migrating-postgresql` + `diagnosing-production-incidents` + `writing-technical-guides` + `designing-data-visualizations` + `tracing-codebase-history`.
 - **python-library-distribution** — `packaging-python-libraries` + `managing-python-releases` + `building-python-clis` + `shipping-build-artifacts`.
 - **python-library-quality** — `auditing-python-security` + `optimizing-python-performance` + `deferring-heavy-dependencies` + `designing-python-apis` + `rendering-untrusted-content` + `verifying-external-behavior` + `guarding-destructive-operations` + `keeping-git-repos-clean` + `running-github-actions-efficiently`.
 - **python-llm-features** — `building-llm-backed-features` + `reporting-derived-metrics`.
@@ -174,6 +179,7 @@ Use the bundle ID in bold with the [Claude Code install commands](README.md#plug
 - **shipping-build-artifacts** — `shipping-build-artifacts`.
 - **shipping-swift-apps** — `shipping-swift-apps`.
 - **swift-apps** — `building-swift-apps` + `shipping-swift-apps` + `keeping-git-repos-clean` + `running-github-actions-efficiently` + `designing-interfaces` + `building-accessible-interfaces`.
+- **technical-writing** — `writing-technical-guides`.
 - **ui-design** — `designing-interfaces` + `building-accessible-interfaces` + `designing-interaction-states` + `designing-marketing-pages`.
 - **verifying-external-behavior** — `verifying-external-behavior`.
 - **wiring-application-config** — `wiring-application-config`.
