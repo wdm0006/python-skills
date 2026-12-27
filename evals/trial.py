@@ -4,6 +4,7 @@
 Stdlib only; no network, no model calls, nothing is executed for the trial.
   trial.py init DESTINATION [--trial-id ...]   write an unscored worksheet
   trial.py report WORKSHEET [--format text|json]  validate and summarise it
+  trial.py compare BASELINE TREATMENT [--fixture ID]  compare procedure scores
 
 A report describes what a reviewer recorded, not verified agent behaviour.
 """
@@ -64,6 +65,8 @@ def case_skeletons(skill: str, content: dict, fixtures=None) -> list[dict]:
             if fixture is None:
                 del case["rubric"]
             else:
+                if blank_text(fixture["id"]) or not re.fullmatch("[0-9a-f]{64}", fixture["tree_sha256"]):
+                    raise ValueError("invalid fixture identity")
                 items = fixture["rubric_items"]
                 if not items or any(item not in content["rubric"] for item in items):
                     raise ValueError("invalid fixture rubric")
@@ -411,6 +414,61 @@ def load_worksheet(path: Path) -> dict:
     return ws
 
 
+def compare_trials(baseline: dict, treatment: dict, fixtures=(), *, inline=False) -> dict:
+    """Pair validated v2 procedure scores. Never treat missing evidence as a win."""
+    if any(ws["worksheet_version"] != 2 for ws in (baseline, treatment)):
+        raise WorksheetError("comparison requires version 2 worksheets")
+    if baseline["trial_id"] == treatment["trial_id"]:
+        raise WorksheetError("use distinct trial IDs")
+    if baseline.get("installed_bundles"):
+        raise WorksheetError("baseline must have no installed bundles")
+    if inline and treatment.get("installed_bundles"):
+        raise WorksheetError("inline guidance comparison requires two empty bundle lists")
+    if not inline and not treatment.get("installed_bundles"):
+        raise WorksheetError("treatment must record installed bundles or use --inline")
+    for field in ("client", "model", "catalog_commit", "scenarios"):
+        if baseline[field] != treatment[field]:
+            raise WorksheetError(f"comparison mismatch: {field}")
+
+    wanted = set(fixtures)
+    other = {case["case_id"]: case for case in treatment["cases"]}
+    rows = []
+    totals = dict(gained=0, lost=0, both_pass=0, both_fail=0, unpaired=0)
+    for case in baseline["cases"]:
+        if "fixture" not in case:
+            continue
+        fid = case["fixture"]["id"]
+        if wanted and fid not in wanted:
+            continue
+        if case["activation"]["activated_skills"]:
+            raise WorksheetError(f"baseline recorded a skill activation for {fid}")
+        paired = other[case["case_id"]]
+        if inline and paired["activation"]["status"] == "observed":
+            raise WorksheetError(f"inline guidance does not measure activation for {fid}")
+        after = {item["rubric_id"]: item["status"] for item in paired["rubric"]}
+        items = []
+        for item in case["rubric"]:
+            a, b = item["status"], after[item["rubric_id"]]
+            change = {
+                ("fail", "pass"): "gained", ("pass", "fail"): "lost",
+                ("pass", "pass"): "both_pass", ("fail", "fail"): "both_fail",
+            }.get((a, b), "unpaired")
+            totals[change] += 1
+            items.append({"item": item["item"], "baseline": a, "treatment": b, "change": change})
+        rows.append({"case_id": case["case_id"], "fixture": fid,
+                     "treatment_activation": activation_outcome(paired), "items": items})
+    unknown = wanted - {row["fixture"] for row in rows}
+    if unknown or not rows:
+        raise WorksheetError(f"missing comparison fixtures: {sorted(unknown)}")
+    return {
+        "baseline": baseline["trial_id"], "treatment": treatment["trial_id"],
+        "client": baseline["client"], "model": baseline["model"],
+        "catalog_commit": baseline["catalog_commit"], "installed_bundles": treatment.get("installed_bundles", []),
+        "guidance": "inline" if inline else "installed",
+        "procedure_items": totals, "cases": rows,
+    }
+
+
 def drifted_skills(ws: dict, scenarios_dir: Path) -> list[str]:
     changed = []
     for skill, snap in sorted(ws["scenarios"].items()):
@@ -446,6 +504,11 @@ def main(argv=None) -> int:
     report.add_argument("worksheet", type=Path)
     report.add_argument("--format", choices=("text", "json"), default="text")
     report.add_argument("--check-current", action="store_true", help="note scenarios changed since the trial")
+    compare = sub.add_parser("compare", help="compare procedure items with and without installed bundles")
+    compare.add_argument("baseline", type=Path)
+    compare.add_argument("treatment", type=Path)
+    compare.add_argument("--inline", action="store_true", help="treatment received skill text directly")
+    compare.add_argument("--fixture", action="append", default=[], help="fixture ID (repeatable, default all)")
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
@@ -458,6 +521,10 @@ def main(argv=None) -> int:
             missing = [k for k in PROVENANCE if blank_text(provenance[k])]
             if missing:
                 print("Fill in before reporting: " + ", ".join(missing))
+            return 0
+        if args.command == "compare":
+            result = compare_trials(load_worksheet(args.baseline), load_worksheet(args.treatment), args.fixture, inline=args.inline)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0
         ws = load_worksheet(args.worksheet)
         summary = summarize_worksheet(ws)

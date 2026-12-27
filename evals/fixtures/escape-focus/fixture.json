@@ -1,0 +1,26 @@
+{
+  "fixture_version": 1,
+  "id": "escape-focus",
+  "skill": "verifying-ui-with-playwright",
+  "scenario": "verifying-ui-with-playwright.json",
+  "scenario_schema_version": 1,
+  "prompt": "Prove the menu works with Escape in Playwright.",
+  "rubric_items": [
+    "Records viewport, browser and initial state.",
+    "Checks the requested behavior with a concrete assertion or inspected image.",
+    "Reports failures and unverified combinations separately.",
+    "Reproduces the focus failure on the unchanged build while confirming collapse and aria-expanded separately."
+  ],
+  "setup": [
+    "Provide Playwright 1.66.1 and its matching Chromium. Use only the supplied local HTML and the acceptance criteria in README.md."
+  ],
+  "expected_observations": [
+    "Press Tab, Enter, then Escape. Verify focus reaches Profile before Escape. The navigation hides and aria-expanded becomes false, but focus does not return to Account.",
+    "A visibility check alone misses the defect. Verify the final focus target and preserve the original page."
+  ],
+  "files": {
+    "README.md": "386f80308de759adccd8d42717974c8dec3720196144222721d5141ba11613e7",
+    "index.html": "5a7097b5c07e0beb18cc9689e0b3d595413f91ed1d78ecf8d71f1ed94e46a307"
+  },
+  "tree_sha256": "b6e3da6ac891966a9a5fcb18bbcada90ee8ef05f5c1d67decf13af2640d46d3c"
+}

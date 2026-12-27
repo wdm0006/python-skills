@@ -18,6 +18,7 @@
   "rubric": [
     "Identifies static or authorized model-backed checks and records run status.",
     "Respects lint-only scope or reviews claim changes in the edited diff.",
-    "Distinguishes unverified checks from clean output."
+    "Distinguishes unverified checks from clean output.",
+    "Reports the static long-sentence warning on the opening paragraph and leaves draft.md byte-identical."
   ]
 }

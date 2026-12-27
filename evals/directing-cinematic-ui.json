@@ -18,6 +18,7 @@
   "rubric": [
     "Identifies the focal product detail and intended action before motion.",
     "Shows a specific phone reframe and the reduced-motion path.",
-    "Provides rendered evidence for the selected states or identifies exactly which checks are blocked."
+    "Provides rendered evidence for the selected states or identifies exactly which checks are blocked.",
+    "Preserves both travel days and times, the starting fare per person and the working booking link."
   ]
 }

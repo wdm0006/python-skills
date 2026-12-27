@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account settings</title>
+<button type="button" aria-expanded="false" aria-controls="links">Account</button>
+<nav id="links" hidden><a href="#profile">Profile</a></nav>
+<script>
+  const toggle = document.querySelector("button")
+  const menu = document.querySelector("nav")
+  function setOpen(open) {
+    toggle.setAttribute("aria-expanded", String(open))
+    menu.hidden = !open
+    if (open) menu.querySelector("a").focus()
+  }
+  toggle.addEventListener("click", () => setOpen(menu.hidden))
+  menu.addEventListener("keydown", event => {
+    if (event.key === "Escape") setOpen(false)
+  })
+</script>
+</html>

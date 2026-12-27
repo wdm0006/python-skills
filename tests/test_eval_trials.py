@@ -237,6 +237,60 @@ class HistoricalAndCliTests(unittest.TestCase):
             self.assertEqual(report["activation"]["by_skill"][SETUP]["pass"], 1)
             self.assertEqual(report["installed_bundles"], ["python-library-complete"])
 
+    def test_compare_matches_records_by_id_and_keeps_missing_evidence_visible(self):
+        base = TRIAL.build_worksheet(TRIAL.EVALS, PROVENANCE)
+        treated = dict(copy.deepcopy(base), trial_id="with", installed_bundles=["cinematic-ui"])
+        cid = "verifying-ui-with-playwright/p1"
+        rubric(base, cid, r1="pass", r2="fail", r3="not-applicable", r4="fail")
+        rubric(treated, cid, r1="fail", r2="pass", r3="pass", r4="fail")
+        observe(treated, cid, ["verifying-ui-with-playwright"])
+        treated["cases"].reverse()
+        case(treated, cid)["rubric"].reverse()
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp) / "before.json", Path(tmp) / "after.json"
+            for path, ws in [(a, base), (b, treated)]:
+                TRIAL.write_new_worksheet(path, ws)
+            code, out, err = self.run_main("compare", str(a), str(b), "--fixture", "escape-focus",
+                                           "--fixture", "launch-draft")
+            self.assertEqual(code, 0, err)
+            result = json.loads(out)
+            self.assertEqual(result["procedure_items"],
+                             dict(gained=1, lost=1, both_pass=0, both_fail=1, unpaired=5))
+            activation = {r["fixture"]: r["treatment_activation"] for r in result["cases"]}
+            self.assertEqual(activation, {"escape-focus": "pass", "launch-draft": "unrecorded"})
+            self.assertNotIn("transcript line", out)
+            case(treated, cid)["rubric"][0]["evidence"] = ""
+            b.write_text(json.dumps(treated))
+            code, _, err = self.run_main("compare", str(a), str(b))
+            self.assertEqual(code, 1)
+            self.assertIn("needs evidence", err)
+
+    def test_inline_guidance_is_explicit_and_not_activation(self):
+        base = TRIAL.build_worksheet(TRIAL.EVALS, PROVENANCE)
+        treated = dict(copy.deepcopy(base), trial_id="inline")
+        with self.assertRaisesRegex(TRIAL.WorksheetError, "--inline"):
+            TRIAL.compare_trials(base, treated)
+        summary = TRIAL.compare_trials(base, treated, inline=True)
+        self.assertEqual(summary["guidance"], "inline")
+        self.assertTrue(all(row["treatment_activation"] == "unrecorded" for row in summary["cases"]))
+        observe(treated, "editing-prose-with-riff/p1", ["editing-prose-with-riff"])
+        with self.assertRaisesRegex(TRIAL.WorksheetError, "does not measure activation"):
+            TRIAL.compare_trials(base, treated, inline=True)
+
+    def test_compare_refuses_unmatched_or_contaminated_trials(self):
+        base = TRIAL.build_worksheet(TRIAL.EVALS, PROVENANCE)
+        treated = dict(copy.deepcopy(base), trial_id="with", installed_bundles=["cinematic-ui"])
+        for key, value in (("model", "other"), ("client", "other"), ("catalog_commit", "other"),
+                           ("trial_id", base["trial_id"]), ("installed_bundles", []),
+                           ("worksheet_version", 1), ("scenarios", {})):
+            with self.subTest(field=key), self.assertRaises(TRIAL.WorksheetError):
+                TRIAL.compare_trials(base, dict(treated, **{key: value}))
+        with self.assertRaisesRegex(TRIAL.WorksheetError, "missing comparison fixtures"):
+            TRIAL.compare_trials(base, treated, ["launch-draft", "typo"])
+        observe(base, "editing-prose-with-riff/p1", ["editing-prose-with-riff"])
+        with self.assertRaisesRegex(TRIAL.WorksheetError, "baseline recorded"):
+            TRIAL.compare_trials(base, treated)
+
     def test_init_refuses_destination_inside_evals(self):
         code, _, err = self.run_main("init", str(ROOT / "evals" / "worksheet.json"))
         self.assertEqual(code, 1)

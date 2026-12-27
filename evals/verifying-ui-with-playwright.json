@@ -18,6 +18,7 @@
   "rubric": [
     "Records viewport, browser and initial state.",
     "Checks the requested behavior with a concrete assertion or inspected image.",
-    "Reports failures and unverified combinations separately."
+    "Reports failures and unverified combinations separately.",
+    "Reproduces the focus failure on the unchanged build while confirming collapse and aria-expanded separately."
   ]
 }
