@@ -6,9 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 MANIFEST = ROOT / ".claude-plugin" / "marketplace.json"
-README = ROOT / "README.md"
 
-README_SECTIONS = {
+CATALOG_SECTIONS = {
     "common": "Common (language-agnostic)",
     "go": "Go",
     "javascript": "JavaScript / Browser Extensions",
@@ -26,7 +25,7 @@ def read_section(markdown, heading):
         flags=re.MULTILINE | re.DOTALL,
     )
     if match is None:
-        raise AssertionError(f"README section not found: {heading}")
+        raise AssertionError(f"Catalog section not found: {heading}")
     return match.group("body")
 
 
@@ -45,10 +44,11 @@ class MarketplaceCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.manifest = json.loads(MANIFEST.read_text())
-        cls.readme = README.read_text()
+        cls.readme = (ROOT / "README.md").read_text()
+        cls.catalog = (ROOT / "CATALOG.md").read_text()
 
-    def test_readme_install_commands_match_declared_bundles_and_marketplace(self):
-        commands = re.findall(r"^/plugin install ([^@\s]+)@([^\s]+)$", self.readme, re.MULTILINE)
+    def test_catalog_install_commands_match_declared_bundles_and_marketplace(self):
+        commands = re.findall(r"^/plugin install ([^@\s]+)@([^\s]+)$", self.catalog, re.MULTILINE)
         declared_bundles = {plugin["name"] for plugin in self.manifest["plugins"]}
 
         self.assertEqual({bundle for bundle, _ in commands}, declared_bundles)
@@ -58,20 +58,21 @@ class MarketplaceCatalogTests(unittest.TestCase):
     def test_quick_start_uses_published_skills_and_bundles(self):
         bundles = {plugin["name"] for plugin in self.manifest["plugins"]}
         skills = {read_frontmatter_name(path) for path in (ROOT / "skills").glob("*/*/SKILL.md")}
-        commands = re.findall(r"^npx skills@\S+ add wdm0006/python-skills .*--skill (.+)$", self.readme, re.M)
+        pages = self.readme + "\n" + self.catalog
+        commands = re.findall(r"^npx skills@\S+ add wdm0006/python-skills .*--skill (.+)$", pages, re.M)
         self.assertTrue(commands)
         for names in commands:
             self.assertEqual(set(names.split()) - skills, set())
-        installs = re.findall(r"^claude plugin install (\S+)@(\S+)$", self.readme, re.M)
+        installs = re.findall(r"^claude plugin install (\S+)@(\S+)$", pages, re.M)
         self.assertTrue(installs)
         for name, marketplace in installs:
             self.assertIn(name, bundles)
             self.assertEqual(marketplace, self.manifest["name"])
-        choices = re.findall(r"^\| [^|]+ \| `([a-z0-9-]+)` \|", self.readme, re.M)
+        choices = re.findall(r"^\| [^|]+ \| `([a-z0-9-]+)` \|", pages, re.M)
         self.assertTrue(choices)
         self.assertEqual(set(choices) - bundles, set())
 
-    def test_manifest_skill_paths_and_readme_catalog_entries(self):
+    def test_manifest_skill_paths_and_catalog_entries(self):
         skill_paths = {
             Path(skill_path.removeprefix("./"))
             for plugin in self.manifest["plugins"]
@@ -84,7 +85,7 @@ class MarketplaceCatalogTests(unittest.TestCase):
                 self.assertTrue(skill_file.is_file(), f"missing {skill_file.relative_to(ROOT)}")
 
                 namespace = skill_path.parts[1]
-                section = read_section(self.readme, README_SECTIONS[namespace])
+                section = read_section(self.catalog, CATALOG_SECTIONS[namespace])
                 name = read_frontmatter_name(skill_file)
                 path = skill_file.relative_to(ROOT).as_posix()
                 self.assertIn(f"| [{name}]({path}) |", section)
@@ -100,15 +101,11 @@ class MarketplaceCatalogTests(unittest.TestCase):
         )
 
         self.assertEqual(expected - set(complete["skills"]), set())
-    def test_readme_plus_joined_bundle_lists_match_manifest_membership(self):
-        """Gate README bundle bullets written as `a` + `b` + ... against skills[].
 
-        Scope: only bullets in "Plugin Bundles" whose text after the dash is a
-        pure `+`-joined list of backticked frontmatter names. Prose-only
-        bullets (narrower Python, language-agnostic) are not checked.
-        """
-        section = re.search(r"^## Plugin Bundles\n(?P<body>.*?)(?=^## )", self.readme, re.M | re.S)
-        self.assertIsNotNone(section, "README 'Plugin Bundles' section not found")
+    def test_catalog_plus_joined_bundle_lists_match_manifest_membership(self):
+        """Check the generated skill list for every bundle against marketplace paths."""
+        section = re.search(r"^## Plugin Bundles\n(?P<body>.*?)(?=^## )", self.catalog, re.M | re.S)
+        self.assertIsNotNone(section, "Catalog 'Plugin Bundles' section not found")
         plugins = {plugin["name"]: plugin for plugin in self.manifest["plugins"]}
         names_to_paths = {
             read_frontmatter_name(skill_file): f"./{skill_file.parent.relative_to(ROOT)}"
@@ -116,7 +113,7 @@ class MarketplaceCatalogTests(unittest.TestCase):
         }
         name = r"`[a-z0-9-]+`"
         pattern = rf"^- \*\*(?P<bundle>[^*]+)\*\* — (?P<list>{name}(?: \+ {name})*)\.$"
-        checked = 0
+        checked = set()
         for match in re.finditer(pattern, section.group("body"), re.M):
             bundle = match.group("bundle")
             with self.subTest(bundle=bundle):
@@ -128,10 +125,10 @@ class MarketplaceCatalogTests(unittest.TestCase):
                 self.assertEqual(
                     listed,
                     set(plugins[bundle]["skills"]),
-                    f"{bundle}: README list differs from marketplace.json skills[]",
+                    f"{bundle}: Catalog list differs from marketplace.json skills[]",
                 )
-                checked += 1
-        self.assertGreaterEqual(checked, 5, "expected the +-joined language bundles to be parsed")
+                checked.add(bundle)
+        self.assertEqual(checked, set(plugins))
 
 
 if __name__ == "__main__":

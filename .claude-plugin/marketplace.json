@@ -5,7 +5,7 @@
     "email": "will@mcginniscommawill.com"
   },
   "metadata": {
-    "description": "Opinionated, checklist-driven skills for professional software development across languages - Python libraries and web apps, Go projects, Swift/Apple apps, Rust crates, Scala projects, browser extensions, and UI design",
+    "description": "Dev Skills for Claude Code. Build Python libraries, ship Go, Swift, Rust and Scala projects, check data and design interfaces with Playwright and Riff.",
     "version": "2.32.0"
   },
   "plugins": [

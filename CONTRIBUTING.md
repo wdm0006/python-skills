@@ -20,9 +20,9 @@ bash tests/smoke_scaffold.sh
    Mark incomplete Python snippets as `python fragment`.
 3. State prerequisites and side effects. Demonstrate a success and a refusal
    or failure. Use synthetic data and a temporary directory for tests.
-4. Update the appropriate skill table in README.md and membership in
+4. Update the appropriate skill table in CATALOG.md and membership in
    .claude-plugin/marketplace.json. Run `python3 tools/catalog.py` and commit
-   the generated install and bundle sections. Verify with `python3 tools/catalog.py --check`.
+   the generated README counts, install commands and bundle lists. Verify with `python3 tools/catalog.py --check`.
 5. With Claude Code installed, run `python3 tools/catalog.py --check --install`
    to validate the marketplace and compare the installed inventory for each
    bundle in a temporary configuration. This does not invoke a model.
