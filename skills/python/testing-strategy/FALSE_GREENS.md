@@ -160,3 +160,42 @@ Verify that restoring the old behavior fails that assertion. Keep exploratory
 observations labelled as observations, and report them separately from checked
 outcomes; a historical known-issue scenario does not become a regression guard
 merely because the product fix merged.
+
+### A guard that only fires on hand-written input
+
+Parsers for scraped pages, vendor payloads and log lines often carry a sanity
+guard: "the page parsed but yielded zero records, so raise instead of returning
+an empty success." The guard's tests are usually built from a tidy, one-line
+fixture the author typed. Real input differs in layout, not content: tags wrap
+across lines, values are indented, attributes reorder, numbers gain thousands
+separators. A single-line pattern such as `r"([\d,]+) items? in 2024"` matches
+the fixture and never matches the live document, where the same text is split
+over three indented lines. The guard is inert in production and its test is
+green, so the suite reports coverage that does not exist.
+
+```python
+# BAD — a hand-typed fixture shaped to fit the regex.
+html = "<h2>1,759 items in 2024</h2>"
+
+# GOOD — the shape a real response has: wrapped, indented, spaced.
+html = """<h2 class="f4">
+      1,759
+      items
+        in 2024
+    </h2>"""
+assert parse_total(html, year=2024) == 1759
+```
+
+Check this once per guard:
+
+- Capture one real response, trim it to the relevant element (keep its
+  whitespace and attribute order) and commit it as a fixture. Re-capture when
+  the source changes; do not retype it.
+- Make the real-shaped case the guard's test, then loosen the pattern
+  (`\s+` between words, `re.S` where needed) and confirm that reverting only the
+  pattern fails that case.
+- Do not replace the synthetic fixtures with real ones in one sweep before the
+  pattern is fixed: they may be the only thing exercising the guard's branch.
+  Keep them until a real-shaped case covers the same branch.
+- If a real capture is impossible offline, measure the live shape once, by
+  hand and with authorization, and record the finding in the issue or PR.
